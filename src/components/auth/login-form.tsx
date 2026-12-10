@@ -19,7 +19,9 @@ export function LoginForm() {
 
   const nextParam = searchParams.get("next");
   const defaultRedirect = role === "owner" ? "/owner/listings" : "/rooms";
-  const targetRedirect = nextParam ? safeNextPath(nextParam) : defaultRedirect;
+  const targetRedirect = nextParam
+    ? safeNextPath(nextParam, defaultRedirect)
+    : defaultRedirect;
 
   // Step 1: Email, Step 2: Code, Step 3: Signup Profile
   const [step, setStep] = useState<1 | 2 | 3>(needsSignup ? 3 : 1);
@@ -114,11 +116,11 @@ export function LoginForm() {
         displayName: trimmedName,
       });
       await refreshMe();
+      const defaultDest =
+        selectedRole === "owner" ? "/owner/listings" : "/rooms";
       const finalDest = nextParam
-        ? safeNextPath(nextParam)
-        : selectedRole === "owner"
-          ? "/owner/listings"
-          : "/rooms";
+        ? safeNextPath(nextParam, defaultDest)
+        : defaultDest;
       router.replace(finalDest);
     } catch (err) {
       setError(friendlyMessage(err));
@@ -195,6 +197,7 @@ export function LoginForm() {
           </form>
           <DemoSignIn
             variant="login"
+            nextPath={nextParam}
             onStart={() => setDemoActive(true)}
             onFailed={() => setDemoActive(false)}
           />

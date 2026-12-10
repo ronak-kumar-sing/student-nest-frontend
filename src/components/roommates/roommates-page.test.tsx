@@ -108,6 +108,10 @@ describe("RoommatesPage", () => {
       await screen.findByRole("heading", { name: "Find a roommate" })
     ).toBeInTheDocument();
 
+    const requestsLink = screen.getByRole("link", { name: "Roommate requests" });
+    expect(requestsLink).toBeInTheDocument();
+    expect(requestsLink).toHaveAttribute("href", "/roommates/requests");
+
     expect(await screen.findByText("Step 1 of 4")).toBeInTheDocument();
 
     expect(await screen.findByLabelText("City")).toBeInTheDocument();

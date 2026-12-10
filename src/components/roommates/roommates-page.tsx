@@ -202,7 +202,7 @@ export function RoommatesPage() {
   if (profileError) {
     if (isApiError(profileError) && profileError.status === 404) {
       return (
-        <RoommateIntro>
+        <RoommateIntro showRequestsLink={true}>
           <RoommateWizard
             mode="create"
             initial={emptyWizardValues({
@@ -239,13 +239,21 @@ export function RoommatesPage() {
   if (isEditing) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="font-heading text-title font-semibold text-ink">
-            Edit roommate profile
-          </h1>
-          <p className="text-body text-muted-ink mt-0.5">
-            Update your budget, preferred localities, or living habits.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-title font-semibold text-ink">
+              Edit roommate profile
+            </h1>
+            <p className="text-body text-muted-ink mt-0.5">
+              Update your budget, preferred localities, or living habits.
+            </p>
+          </div>
+          <Link
+            href="/roommates/requests"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Roommate requests
+          </Link>
         </div>
         <RoommateWizard
           mode="edit"

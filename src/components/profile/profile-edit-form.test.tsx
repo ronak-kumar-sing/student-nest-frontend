@@ -57,7 +57,11 @@ describe("ProfileEditForm", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Asha Verma");
     expect(screen.getByLabelText("Bio")).toHaveValue("Final-year B.Tech student.");
     expect(screen.getByLabelText("Gender")).toHaveValue("female");
-    expect(screen.getByLabelText("College")).toHaveValue("IIPS Indore");
+    const collegeInput = screen.getByLabelText("College");
+    expect(collegeInput).toHaveAttribute("id", "profile-edit-college");
+    expect(collegeInput).toHaveValue("IIPS Indore");
+    const collegeLabel = screen.getByText("College").closest("label");
+    expect(collegeLabel).toHaveAttribute("for", "profile-edit-college");
     expect(screen.getByLabelText("City")).toHaveValue("indore");
   });
 

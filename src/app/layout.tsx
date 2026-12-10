@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -18,6 +18,10 @@ const atkinsonHyperlegibleNext = Atkinson_Hyperlegible_Next({
   // Next has no metric overrides for this family yet; skip the generated fallback.
   adjustFontFallback: false,
 });
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+};
 
 export const metadata: Metadata = {
   title: {

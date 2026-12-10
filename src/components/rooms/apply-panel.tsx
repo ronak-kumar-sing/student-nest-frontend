@@ -6,8 +6,11 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { createBooking, type PropertyPublic } from "@/lib/api";
 import { formatRupees } from "@/lib/api/format";
 import { friendlyMessage, isApiError } from "@/lib/api/errors";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { TourRequestDialog } from "./tour-request-dialog";
+import { cn } from "@/lib/utils";
+import { RiCalendarScheduleLine } from "@remixicon/react";
 
 export interface ApplyPanelProps {
   property: PropertyPublic;
@@ -43,6 +46,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [tourDialogOpen, setTourDialogOpen] = useState(false);
 
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
 
@@ -272,7 +276,30 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
           >
             {submitting ? "Submitting application..." : "Apply to book"}
           </Button>
+
+          <div className="pt-2 border-t border-hairline">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setTourDialogOpen(true)}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "w-full gap-1.5 border-control-border text-ink"
+              )}
+            >
+              <RiCalendarScheduleLine className="size-4" aria-hidden="true" />
+              Request tour
+            </Button>
+          </div>
         </form>
+      )}
+
+      {isStudent && (
+        <TourRequestDialog
+          property={property}
+          open={tourDialogOpen}
+          onOpenChange={setTourDialogOpen}
+        />
       )}
     </div>
   );

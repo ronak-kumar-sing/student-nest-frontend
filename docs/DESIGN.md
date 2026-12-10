@@ -10,19 +10,22 @@ The palette reflects physical paper notices and ballpoint ink. Slips of coloured
 
 | Token name | Light hex | Dark hex | Role |
 | --- | --- | --- | --- |
-| paper | #F3F4F1 | #14161B | Page background, cool photocopy grey-white, not cream |
+| paper | #F3F4F1 | #0E1117 | Page background: cool photocopy grey-white in light mode, deep obsidian in dark mode |
+| card / surface | #FAFBF8 | #161B22 | Elevated cards, filter rail, modals, and list containers (warm slate in dark mode) |
 | ink | #1A1D24 | #E9EBEF | Primary text and headings |
-| ballpoint | #2340A8 | #8FA6FF | Primary actions, links, focus ring |
-| marigold | #F6C445 | #5A3F05 | Coloured photocopy paper used only for handbill listing surfaces and status chips |
-| pink-slip | #F4A6C0 | #5C1D33 | Coloured photocopy paper used only for handbill listing surfaces and status chips |
-| mint-slip | #A8DCC9 | #144638 | Coloured photocopy paper used only for handbill listing surfaces and status chips |
+| ballpoint | #2340A8 | #60A5FA | Primary actions, links, focus ring (cobalt in dark mode with #0E1117 button ink) |
+| marigold | #F6C445 | #2A2110 | Coloured photocopy paper for handbills, status chips, and ticket stubs (amber #F59E0B border and #FDE68A text in dark mode) |
+| pink-slip | #F4A6C0 | #2D1520 | Coloured photocopy paper for handbills and status chips (#F472B6 border and #FBCFE8 text in dark mode) |
+| mint-slip | #A8DCC9 | #0E2920 | Coloured photocopy paper for verified/approved chips (#34D399 jade border and #A7F3D0 text in dark mode) |
+| jade-accent | #047857 | #34D399 | Verified owner/student trust badges and positive metric deltas |
+| star-amber | #B45309 | #F59E0B | Rating stars and breakdown bars |
 | muted | #5B6170 | #9EA3B0 | Secondary text, captions, and subtle labels |
-| hairline | #D5D8DE | #2B2F38 | Decorative borders and dividers |
-| control-border | #7A808C | #6B7180 | Form control borders (meets 3:1 non-text contrast) |
+| hairline | #D5D8DE | #2D333B | Decorative borders and dividers |
+| control-border | #7A808C | #7D8590 | Form control borders (meets 3:1 non-text contrast) |
 
-Coloured photocopy slips (marigold, pink-slip, mint-slip) are strictly reserved for handbill listing surfaces and status chips; they are never applied as page backgrounds or gradient fills. In dark mode, slips maintain their distinct hues while darkening to ensure WCAG AA readability (the dark slips carry light ink text).
+Coloured photocopy slips (marigold, pink-slip, mint-slip) are strictly reserved for handbill listing surfaces, privacy/KYC notice banners, tear-off ticket stubs, and status chips; they are never applied as page backgrounds or gradient fills. In dark mode, slips pair deep tinted surfaces with high-contrast pastel ink (`--marigold-ink`, `--pink-slip-ink`, `--mint-slip-ink`) and bright hairline accents (`#F59E0B`, `#F472B6`, `#34D399`) so every slip, ticket stub, and 404 card stays crisp rather than muddy or washed out.
 
-These tokens are mapped onto shadcn semantic tokens (`--background`, `--foreground`, `--primary`, `--ring`, `--border`, and related variables) in `src/app/globals.css`.
+These tokens are mapped onto shadcn semantic tokens (`--background`, `--foreground`, `--card`, `--primary`, `--ring`, `--border`, and related variables) alongside `color-scheme: light dark` in `src/app/globals.css` and `src/app/layout.tsx`.
 
 ### Contrast
 
@@ -35,19 +38,24 @@ These tokens are mapped onto shadcn semantic tokens (`--background`, `--foregrou
 | Light: ink on marigold #F6C445 | 10.36:1 | AA text |
 | Light: ink on pink-slip #F4A6C0 | 8.88:1 | AA text |
 | Light: ink on mint-slip #A8DCC9 | 11.04:1 | AA text |
-| Light: destructive #C5221F on paper | 5.25:1 | AA text |
+| Light: destructive #B91C1C on paper | 5.86:1 | AA text |
+| Light: star-amber #B45309 on paper | 4.55:1 | AA text & UI |
+| Light: jade-accent #047857 on paper | 4.97:1 | AA text & UI |
 | Light: control border #7A808C on paper (inputs) | 3.59:1 | AA non-text (1.4.11) |
-| Dark: ink #E9EBEF on paper #14161B | 15.16:1 | AA (and AAA) text |
-| Dark: muted #9EA3B0 on paper #14161B | 7.17:1 | AA text |
-| Dark: ballpoint #8FA6FF on paper #14161B | 7.81:1 | AA text |
-| Dark: paper #14161B on ballpoint #8FA6FF (primary buttons) | 7.81:1 | AA text |
-| Dark: ink on marigold #5A3F05 | 8.19:1 | AA text |
-| Dark: ink on pink-slip #5C1D33 | 10.48:1 | AA text |
-| Dark: ink on mint-slip #144638 | 8.96:1 | AA text |
-| Dark: destructive #FF6B6B on paper | 6.52:1 | AA text |
-| Dark: control border #6B7180 on paper (inputs) | 3.70:1 | AA non-text (1.4.11) |
+| Dark: ink #E9EBEF on obsidian paper #0E1117 | 15.83:1 | AA (and AAA) text |
+| Dark: ink #E9EBEF on slate card #161B22 | 14.49:1 | AA (and AAA) text |
+| Dark: muted #9EA3B0 on #0E1117 / #161B22 | 7.49:1 / 6.85:1 | AA text |
+| Dark: cobalt #60A5FA on #0E1117 / #161B22 | 7.43:1 / 6.80:1 | AA text |
+| Dark: obsidian #0E1117 on cobalt #60A5FA (primary buttons) | 7.43:1 | AA text |
+| Dark: marigold-ink #FDE68A on marigold #2A2110 | 12.74:1 | AA text |
+| Dark: marigold border #F59E0B on #0E1117 / #2A2110 | 8.80:1 / 7.39:1 | AA non-text (1.4.11) |
+| Dark: pink-slip-ink #FBCFE8 on pink-slip #2D1520 | 12.25:1 | AA text |
+| Dark: mint-slip-ink #A7F3D0 on mint-slip #0E2920 | 12.07:1 | AA text |
+| Dark: jade-accent #34D399 on #0E1117 / #0E2920 | 9.83:1 / 8.05:1 | AA text & UI |
+| Dark: destructive #FF6B6B on #0E1117 / #161B22 | 6.81:1 / 6.23:1 | AA text |
+| Dark: control border #7D8590 on #0E1117 / #161B22 | 5.07:1 / 4.64:1 | AA non-text (1.4.11) |
 
-Measured with the WCAG 2.x relative-luminance formula. Muted text on a light slip fails (#5B6170 on marigold is 3.81:1), so text on slips is always ink. The hairline #D5D8DE (1.29:1 on paper) is used only for decorative dividers, never as the only boundary of a form control.
+Measured with the WCAG 2.x relative-luminance formula. Muted text on a light slip fails (#5B6170 on marigold is 3.81:1), so text on slips always uses the slip's dedicated ink token (`--marigold-ink`, `--pink-slip-ink`, `--mint-slip-ink`). The hairline (#D5D8DE light / #2D333B dark) is used only for decorative dividers, never as the only boundary of a form control.
 
 ## Typography
 Typography balances personality in headings with maximum readability on mobile screens.
@@ -85,11 +93,25 @@ Results display as a vertical list rather than an identical grid of cards. Each 
 Search filters sit in a dedicated desktop sidebar and open inside a slide-out sheet on mobile devices. All filter states synchronize bidirectionally with URL query parameters.
 
 ### Room detail (/rooms/[id])
-- Responsive photo gallery showcasing exterior and interior shots with unoptimized fallback handling.
+- Responsive photo gallery showcasing exterior and interior shots; missing or failed photos render an editorial architectural blueprint grid with the room-type badge instead of an empty box.
+- Location privacy notice banner explaining that exact street address and pin coordinates unlock automatically after booking approval or confirmed tour (with unlocked details shown once `addressRevealed` is true).
 - Prominent rent display block.
 - Property facts formatted as an accessible definition list (`<dl>`, `<dt>`, `<dd>`).
 - Available amenities displayed as plain text chips without decorative icons.
-- Sticky application panel on desktop viewports providing immediate booking access.
+- Verified tenant reviews section with overall and category averages, star distribution bars, sort toggle (`recent` / `helpful`), owner replies, and helpful voting.
+- Sticky application panel on desktop viewports providing immediate booking access (`Apply to book`) and tour scheduling (`Request tour` modal with IST 30-minute slot selection).
+
+### Search autocomplete & facets (/rooms, /)
+- City selectors across home search, room filters, profile editing, and the roommate wizard dynamically load `GET /v1/search/cities` with static `Indore / Bhopal / Pune` fallbacks.
+- Search keyword inputs include a debounced accessible combobox (`GET /v1/search/suggest`) distinguishing localities, colleges, and direct listing shortcuts.
+- Filter controls show live backend facet counts (`roomType`, `genderPolicy`, `amenities`) alongside each option.
+
+### Owner workspace & verification (/owner/*, /profile)
+- Owner navigation includes **My listings** (`/owner/listings`), **Requests** (`/owner/requests`), and **Analytics** (`/owner/analytics`).
+- Unverified owners see a high-contrast KYC banner and can submit masked Aadhaar, PAN, passport, driving licence, or voter ID documents plus selfie via signed upload URLs on `/profile` or directly from `/owner/listings`.
+- Listing creation (`/owner/listings/new`) steps owners through room details, private address & Indore/Bhopal/Pune coordinate presets, amenities, house rules, and multi-photo signed uploads before submitting for review.
+- Owner requests (`/owner/requests`) surfaces student verification signals (`phoneVerified`, `emailVerified`, completed stays) alongside approve/reject/check-in/complete/cancel booking actions and tour confirmation/decline/no-show flows.
+- Owner analytics (`/owner/analytics`) summarizes totals, previous-window basis-point changes, conversion funnel percentages, response performance, and daily rollup trends with an accessible semantic table.
 
 ## Motion
 Motion is restrained to keep the interface utilitarian:

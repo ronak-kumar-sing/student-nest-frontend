@@ -1,15 +1,20 @@
-export function safeNextPath(next: string | null | undefined): string {
+export function safeNextPath(
+  next: string | null | undefined,
+  fallback = "/rooms"
+): string {
   if (!next || typeof next !== "string") {
-    return "/rooms";
+    return fallback;
   }
   const trimmed = next.trim();
   // Must start with single slash, not double slash or slash backslash
   if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
-    return "/rooms";
+    return fallback;
   }
   // Disallow protocol schemes
   if (trimmed.includes(":") || trimmed.toLowerCase().includes("javascript")) {
-    return "/rooms";
+    return fallback;
   }
   return trimmed;
 }
+
+export const safeNext = safeNextPath;

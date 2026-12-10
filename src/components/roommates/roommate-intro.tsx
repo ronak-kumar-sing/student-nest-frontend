@@ -1,16 +1,32 @@
 import React from "react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export interface RoommateIntroProps {
   children?: React.ReactNode;
+  showRequestsLink?: boolean;
 }
 
-export function RoommateIntro({ children }: RoommateIntroProps) {
+export function RoommateIntro({
+  children,
+  showRequestsLink = false,
+}: RoommateIntroProps) {
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <h1 className="font-heading text-title sm:text-display font-semibold text-ink">
-          Find a roommate
-        </h1>
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+          <h1 className="font-heading text-title sm:text-display font-semibold text-ink">
+            Find a roommate
+          </h1>
+          {showRequestsLink && (
+            <Link
+              href="/roommates/requests"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Roommate requests
+            </Link>
+          )}
+        </div>
         <p className="text-body text-ink max-w-2xl leading-relaxed">
           Roommate matching pairs you with students in your city who have an overlapping budget, a similar move-in date and compatible living habits.
         </p>

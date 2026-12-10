@@ -10,8 +10,16 @@
   --color-ballpoint: var(--ballpoint);
   --color-ballpoint-foreground: var(--ballpoint-foreground);
   --color-marigold: var(--marigold);
+  --color-marigold-ink: var(--marigold-ink);
+  --color-marigold-border: var(--marigold-border);
   --color-pink-slip: var(--pink-slip);
+  --color-pink-slip-ink: var(--pink-slip-ink);
+  --color-pink-slip-border: var(--pink-slip-border);
   --color-mint-slip: var(--mint-slip);
+  --color-mint-slip-ink: var(--mint-slip-ink);
+  --color-mint-slip-border: var(--mint-slip-border);
+  --color-jade-accent: var(--jade-accent);
+  --color-star-amber: var(--star-amber);
   --color-muted-ink: var(--muted-ink);
   --color-hairline: var(--hairline);
   --color-control-border: var(--control-border);
@@ -76,6 +84,8 @@
 }
 
 :root {
+  color-scheme: light dark;
+
   /* Handbill Raw Tokens - Light Mode
    * Contrast measurements (WCAG 2.x):
    * - light ink (#1A1D24) / paper (#F3F4F1): 15.28:1
@@ -85,9 +95,10 @@
    * - ink / marigold (#F6C445): 10.36:1
    * - ink / pink-slip (#F4A6C0): 8.88:1
    * - ink / mint-slip (#A8DCC9): 11.04:1
-   * - destructive (#C5221F) / paper: 5.25:1
-   * - white / destructive: 5.80:1
-   * Note: muted text on light slips FAILS (5B6170 on marigold is 3.81:1), so text on slips must always be ink.
+   * - destructive (#B91C1C) / paper: 5.86:1; on destructive/10 tint: 4.96:1
+   * - white / destructive: 6.47:1
+   * - jade-accent (#047857) / paper: 4.97:1
+   * - star-amber (#B45309) / paper: 4.55:1
    * Form-control border: #7A808C (3.59:1 on paper, passes WCAG 1.4.11 3:1).
    */
   --paper: #F3F4F1;
@@ -95,20 +106,28 @@
   --ballpoint: #2340A8;
   --ballpoint-foreground: #FFFFFF;
   --marigold: #F6C445;
+  --marigold-ink: #1A1D24;
+  --marigold-border: #855D08;
   --pink-slip: #F4A6C0;
+  --pink-slip-ink: #1A1D24;
+  --pink-slip-border: #9D3A5B;
   --mint-slip: #A8DCC9;
+  --mint-slip-ink: #1A1D24;
+  --mint-slip-border: #1E6B52;
+  --jade-accent: #047857;
+  --star-amber: #B45309;
   --muted-ink: #5B6170;
   --hairline: #D5D8DE;
   --control-border: #7A808C;
-  --destructive: #C5221F;
+  --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
 
   /* Shadcn Semantic Mapping - Light */
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: var(--paper);
+  --card: #FAFBF8;
   --card-foreground: var(--ink);
-  --popover: var(--paper);
+  --popover: #FAFBF8;
   --popover-foreground: var(--ink);
   --primary: var(--ballpoint);
   --primary-foreground: var(--ballpoint-foreground);
@@ -140,46 +159,61 @@
   --chart-5: var(--muted-ink);
 }
 
+.light {
+  color-scheme: light;
+}
+
 .dark {
-  /* Handbill Raw Tokens - Dark Mode
+  color-scheme: dark;
+
+  /* Handbill Raw Tokens - Dark Mode (Obsidian + Warm Slate + High-Contrast Slips)
    * Contrast measurements (WCAG 2.x):
-   * - dark ink (#E9EBEF) / paper (#14161B): 15.16:1
-   * - ballpoint (#8FA6FF) / paper: 7.81:1
-   * - dark paper (#14161B) on ballpoint: 7.81:1
-   * - ink on marigold #5A3F05: 8.19:1
-   * - ink on pink #5C1D33: 10.48:1
-   * - ink on mint #144638: 8.96:1
-   * - muted #9EA3B0 / paper: 7.17:1
-   * - destructive #FF6B6B / paper: 6.52:1
-   * Form-control border: #6B7180 (3.70:1 on dark paper, passes WCAG 1.4.11 3:1).
+   * - dark ink (#E9EBEF) / obsidian paper (#0E1117): 15.83:1
+   * - dark ink (#E9EBEF) / warm slate card (#161B22): 14.49:1
+   * - cobalt ballpoint (#60A5FA) / paper (#0E1117): 7.43:1; on card (#161B22): 6.80:1
+   * - obsidian (#0E1117) on cobalt (#60A5FA): 7.43:1
+   * - marigold-ink (#FDE68A) on marigold (#2A2110): 12.74:1; border #F59E0B on #0E1117: 8.80:1
+   * - pink-slip-ink (#FBCFE8) on pink-slip (#2D1520): 12.25:1; border #F472B6 on #0E1117: 7.14:1
+   * - mint-slip-ink (#A7F3D0) on mint-slip (#0E2920): 12.07:1; jade #34D399 on #0E1117: 9.83:1
+   * - muted (#9EA3B0) / paper (#0E1117): 7.49:1; on card (#161B22): 6.85:1
+   * - destructive (#FF6B6B) / paper: 6.81:1; on destructive/20: 5.13:1
+   * - Form-control border: #7D8590 (5.07:1 on #0E1117, 4.64:1 on #161B22)
    */
-  --paper: #14161B;
+  --paper: #0E1117;
   --ink: #E9EBEF;
-  --ballpoint: #8FA6FF;
-  --ballpoint-foreground: #14161B;
-  --marigold: #5A3F05;
-  --pink-slip: #5C1D33;
-  --mint-slip: #144638;
+  --ballpoint: #60A5FA;
+  --ballpoint-foreground: #0E1117;
+  --marigold: #2A2110;
+  --marigold-ink: #FDE68A;
+  --marigold-border: #F59E0B;
+  --pink-slip: #2D1520;
+  --pink-slip-ink: #FBCFE8;
+  --pink-slip-border: #F472B6;
+  --mint-slip: #0E2920;
+  --mint-slip-ink: #A7F3D0;
+  --mint-slip-border: #34D399;
+  --jade-accent: #34D399;
+  --star-amber: #F59E0B;
   --muted-ink: #9EA3B0;
-  --hairline: #2B2F38;
-  --control-border: #6B7180;
+  --hairline: #2D333B;
+  --control-border: #7D8590;
   --destructive: #FF6B6B;
-  --destructive-foreground: #14161B;
+  --destructive-foreground: #0E1117;
 
   /* Shadcn Semantic Mapping - Dark */
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #1B1E24;
+  --card: #161B22;
   --card-foreground: var(--ink);
-  --popover: #1B1E24;
+  --popover: #161B22;
   --popover-foreground: var(--ink);
   --primary: var(--ballpoint);
   --primary-foreground: var(--ballpoint-foreground);
-  --secondary: #222630;
+  --secondary: #1F252F;
   --secondary-foreground: var(--ink);
-  --muted: #222630;
+  --muted: #1F252F;
   --muted-foreground: var(--muted-ink);
-  --accent: #222630;
+  --accent: #1F252F;
   --accent-foreground: var(--ink);
   --border: var(--hairline);
   --input: var(--control-border);
@@ -195,41 +229,51 @@
   --sidebar-ring: var(--ballpoint);
 
   --chart-1: var(--ballpoint);
-  --chart-2: var(--marigold);
-  --chart-3: var(--mint-slip);
-  --chart-4: var(--pink-slip);
+  --chart-2: var(--marigold-border);
+  --chart-3: var(--jade-accent);
+  --chart-4: var(--pink-slip-border);
   --chart-5: var(--muted-ink);
 }
 
 /* Also support dark mode via system preference when .dark class is not present */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --paper: #14161B;
+    color-scheme: dark;
+
+    --paper: #0E1117;
     --ink: #E9EBEF;
-    --ballpoint: #8FA6FF;
-    --ballpoint-foreground: #14161B;
-    --marigold: #5A3F05;
-    --pink-slip: #5C1D33;
-    --mint-slip: #144638;
+    --ballpoint: #60A5FA;
+    --ballpoint-foreground: #0E1117;
+    --marigold: #2A2110;
+    --marigold-ink: #FDE68A;
+    --marigold-border: #F59E0B;
+    --pink-slip: #2D1520;
+    --pink-slip-ink: #FBCFE8;
+    --pink-slip-border: #F472B6;
+    --mint-slip: #0E2920;
+    --mint-slip-ink: #A7F3D0;
+    --mint-slip-border: #34D399;
+    --jade-accent: #34D399;
+    --star-amber: #F59E0B;
     --muted-ink: #9EA3B0;
-    --hairline: #2B2F38;
-    --control-border: #6B7180;
+    --hairline: #2D333B;
+    --control-border: #7D8590;
     --destructive: #FF6B6B;
-    --destructive-foreground: #14161B;
+    --destructive-foreground: #0E1117;
 
     --background: var(--paper);
     --foreground: var(--ink);
-    --card: #1B1E24;
+    --card: #161B22;
     --card-foreground: var(--ink);
-    --popover: #1B1E24;
+    --popover: #161B22;
     --popover-foreground: var(--ink);
     --primary: var(--ballpoint);
     --primary-foreground: var(--ballpoint-foreground);
-    --secondary: #222630;
+    --secondary: #1F252F;
     --secondary-foreground: var(--ink);
-    --muted: #222630;
+    --muted: #1F252F;
     --muted-foreground: var(--muted-ink);
-    --accent: #222630;
+    --accent: #1F252F;
     --accent-foreground: var(--ink);
     --border: var(--hairline);
     --input: var(--control-border);
@@ -245,9 +289,9 @@
     --sidebar-ring: var(--ballpoint);
 
     --chart-1: var(--ballpoint);
-    --chart-2: var(--marigold);
-    --chart-3: var(--mint-slip);
-    --chart-4: var(--pink-slip);
+    --chart-2: var(--marigold-border);
+    --chart-3: var(--jade-accent);
+    --chart-4: var(--pink-slip-border);
     --chart-5: var(--muted-ink);
   }
 }
@@ -286,26 +330,27 @@
   height: 12px;
   border-radius: 9999px;
   background: #2B303C;
+  border: 1.5px solid color-mix(in srgb, currentColor 40%, transparent);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
   pointer-events: none;
   z-index: 10;
 }
 
 .handbill-tear-strip-h {
-  border-top: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-top: 2px dashed color-mix(in srgb, currentColor 45%, transparent);
   display: flex;
   width: 100%;
 }
 
 .handbill-tear-strip-v {
-  border-left: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-left: 2px dashed color-mix(in srgb, currentColor 45%, transparent);
   display: flex;
   flex-direction: column;
 }
 
 .handbill-tear-tab-h {
   flex: 1;
-  border-right: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-right: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
   padding: 8px 4px;
   text-align: center;
   font-size: 14px;
@@ -317,7 +362,7 @@
 }
 
 .handbill-tear-tab-v {
-  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
   padding: 8px 12px;
   text-align: center;
   font-size: 14px;

@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { searchRooms, type RoomCard } from "@/lib/api";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { useCities } from "@/hooks/use-cities";
 import { DemoSignIn } from "@/components/auth/demo-sign-in";
-import { CITIES, cityName, filtersToSearchParams } from "@/lib/search-params";
+import { SearchSuggestInput } from "@/components/rooms/search-suggest-input";
+import { cityName, filtersToSearchParams } from "@/lib/search-params";
 import { formatRupees, formatRoomType, formatGenderPolicy } from "@/lib/api/format";
 import { Handbill } from "@/components/handbill/handbill";
 import { TearOffStrip } from "@/components/handbill/tear-off-strip";
@@ -23,6 +25,8 @@ export function HomeHero() {
   const [city, setCity] = useState("indore");
   const [q, setQ] = useState("");
   const [maxRent, setMaxRent] = useState("");
+
+  const { cities } = useCities(city);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,7 +92,7 @@ export function HomeHero() {
           {/* Search Form */}
           <form
             onSubmit={handleSearch}
-            className="rounded-sm border border-hairline bg-paper p-5 sm:p-6 space-y-4 shadow-xs"
+            className="rounded-sm border border-hairline bg-card p-5 sm:p-6 space-y-4 shadow-xs"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {/* City select */}
@@ -100,9 +104,9 @@ export function HomeHero() {
                   id="home-city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded border border-control-border bg-paper px-3 py-2 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
+                  className="h-9 w-full rounded border border-control-border bg-paper px-3 py-1 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
                 >
-                  {CITIES.map((c) => (
+                  {cities.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.name}
                     </option>
@@ -110,17 +114,18 @@ export function HomeHero() {
                 </select>
               </div>
 
-              {/* Locality or college */}
+              {/* Locality or college with autocomplete */}
               <div className="space-y-1.5 sm:col-span-2">
                 <label htmlFor="home-q" className="block text-caption font-medium text-ink">
                   College or locality (optional)
                 </label>
-                <Input
+                <SearchSuggestInput
                   id="home-q"
-                  placeholder="e.g. Holkar Science or Bhanwar Kuan"
+                  name="q"
+                  city={city}
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  className="border-control-border text-caption"
+                  onChange={setQ}
+                  placeholder="e.g. Holkar Science or Bhanwar Kuan"
                 />
               </div>
             </div>
@@ -153,17 +158,19 @@ export function HomeHero() {
 
           {authStatus !== "signed-in" && (
             <div className="pt-2">
-              <DemoSignIn variant="hero" />
+              <Suspense fallback={null}>
+                <DemoSignIn variant="hero" />
+              </Suspense>
             </div>
           )}
 
           {/* Below lg: Handbill preview shown here */}
           <div className="lg:hidden pt-4">
             {isLoading && (
-              <div className="handbill bg-marigold text-ink p-5 rounded-sm border border-hairline/60">
-                <Skeleton className="h-6 w-3/4 bg-ink/10 mb-2" />
-                <Skeleton className="h-4 w-1/2 bg-ink/10 mb-4" />
-                <Skeleton className="h-8 w-1/3 bg-ink/10" />
+              <div className="handbill bg-marigold text-[var(--marigold-ink)] p-5 rounded-sm border border-[var(--marigold-border)]">
+                <Skeleton className="h-6 w-3/4 bg-current/15 mb-2" />
+                <Skeleton className="h-4 w-1/2 bg-current/15 mb-4" />
+                <Skeleton className="h-8 w-1/3 bg-current/15" />
               </div>
             )}
 
@@ -176,7 +183,7 @@ export function HomeHero() {
             )}
 
             {!isLoading && !isError && rooms.length === 0 && (
-              <div className="rounded-sm border border-hairline bg-paper p-6 text-center text-muted-ink">
+              <div className="rounded-sm border border-hairline bg-card p-6 text-center text-muted-ink">
                 <p>No rooms listed in Indore yet.</p>
                 <div className="mt-3 flex justify-center gap-3">
                   <Link href="/rooms?city=bhopal" className="text-ballpoint hover:underline text-caption">
@@ -195,21 +202,21 @@ export function HomeHero() {
                 tilt={-1.5}
                 className="w-full shadow-md"
               >
-                <h3 className="font-heading text-title font-bold text-ink">
+                <h3 className="font-heading text-title font-bold text-inherit">
                   {rooms[0].title}
                 </h3>
-                <p className="text-caption text-ink font-medium mt-1">
-                  {rooms[0].locality}, {cityName(rooms[0].citySlug)}
+                <p className="text-caption text-inherit font-medium mt-1 opacity-95">
+                  {rooms[0].locality}, {cityName(rooms[0].citySlug, cities)}
                 </p>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-heading text-title font-extrabold text-ink">
+                  <span className="font-heading text-title font-extrabold text-inherit">
                     {formatRupees(rooms[0].rentPaise)}
                   </span>
-                  <span className="text-caption text-ink">/month</span>
+                  <span className="text-caption text-inherit opacity-90">/month</span>
                 </div>
-                <div className="mt-2 text-caption text-ink flex items-center gap-2">
+                <div className="mt-2 text-caption text-inherit flex items-center gap-2">
                   <span>{formatRoomType(rooms[0].roomType)}</span>
-                  <span className="h-3 w-px bg-ink/30" aria-hidden="true" />
+                  <span className="h-3 w-px bg-current/35" aria-hidden="true" />
                   <span>{formatGenderPolicy(rooms[0].genderPolicy)}</span>
                 </div>
                 <TearOffStrip
@@ -229,7 +236,7 @@ export function HomeHero() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="rounded-sm border border-hairline bg-paper p-5 shadow-xs"
+                  className="rounded-sm border border-hairline bg-card p-5 shadow-xs"
                 >
                   <Skeleton className="h-6 w-3/4 bg-hairline/60 mb-2" />
                   <Skeleton className="h-4 w-1/2 bg-hairline/40 mb-3" />
@@ -248,7 +255,7 @@ export function HomeHero() {
           )}
 
           {!isLoading && !isError && rooms.length === 0 && (
-            <div className="rounded-sm border border-hairline bg-paper p-6 text-center text-muted-ink">
+            <div className="rounded-sm border border-hairline bg-card p-6 text-center text-muted-ink">
               <p>No rooms listed in Indore yet.</p>
               <div className="mt-3 flex justify-center gap-3">
                 <Link href="/rooms?city=bhopal" className="text-ballpoint hover:underline text-caption">
@@ -275,21 +282,21 @@ export function HomeHero() {
                   animationDelayMs={cfg.delayMs}
                   className={cn("w-full shadow-md transition-none", offset)}
                 >
-                  <h3 className="font-heading text-lead font-bold text-ink line-clamp-1">
+                  <h3 className="font-heading text-lead font-bold text-inherit line-clamp-1">
                     {room.title}
                   </h3>
-                  <p className="text-caption text-ink font-medium mt-0.5">
-                    {room.locality}, {cityName(room.citySlug)}
+                  <p className="text-caption text-inherit font-medium mt-0.5 opacity-95">
+                    {room.locality}, {cityName(room.citySlug, cities)}
                   </p>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="font-heading text-title font-extrabold text-ink">
+                    <span className="font-heading text-title font-extrabold text-inherit">
                       {formatRupees(room.rentPaise)}
                     </span>
-                    <span className="text-caption text-ink">/month</span>
+                    <span className="text-caption text-inherit opacity-90">/month</span>
                   </div>
-                  <div className="mt-1 text-caption text-ink font-medium flex items-center gap-2">
+                  <div className="mt-1 text-caption text-inherit font-medium flex items-center gap-2">
                     <span>{formatRoomType(room.roomType)}</span>
-                    <span className="h-3 w-px bg-ink/30" aria-hidden="true" />
+                    <span className="h-3 w-px bg-current/35" aria-hidden="true" />
                     <span>{formatGenderPolicy(room.genderPolicy)}</span>
                   </div>
                   <TearOffStrip
@@ -308,24 +315,54 @@ export function HomeHero() {
         <h2 className="font-heading text-title font-semibold text-ink">
           How it works
         </h2>
-        <ol className="mt-6 flex flex-col gap-6 max-w-xl list-decimal list-inside text-body text-ink">
-          <li className="space-y-1">
-            <span className="font-semibold text-ink">Search near your college</span>
-            <p className="text-caption text-muted-ink mt-1">
-              Find rooms and paying guest accommodations within walking distance of campus.
-            </p>
+        <ol className="mt-6 flex flex-col gap-4 max-w-2xl">
+          <li className="flex items-start gap-4 rounded-sm border border-hairline bg-card p-4 sm:p-5">
+            <span
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-[var(--marigold-border)] bg-marigold text-caption font-bold text-[var(--marigold-ink)]"
+              aria-hidden="true"
+            >
+              1
+            </span>
+            <div>
+              <h3 className="font-semibold text-body text-ink">
+                Search near your college
+              </h3>
+              <p className="text-caption text-muted-ink mt-1">
+                Find rooms and paying guest accommodations within walking distance of campus.
+              </p>
+            </div>
           </li>
-          <li className="space-y-1">
-            <span className="font-semibold text-ink">Save rooms you like</span>
-            <p className="text-caption text-muted-ink mt-1">
-              Keep shortlisted rooms in your saved list to compare prices and amenities.
-            </p>
+          <li className="flex items-start gap-4 rounded-sm border border-hairline bg-card p-4 sm:p-5">
+            <span
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-[var(--pink-slip-border)] bg-pink-slip text-caption font-bold text-[var(--pink-slip-ink)]"
+              aria-hidden="true"
+            >
+              2
+            </span>
+            <div>
+              <h3 className="font-semibold text-body text-ink">
+                Save rooms you like
+              </h3>
+              <p className="text-caption text-muted-ink mt-1">
+                Keep shortlisted rooms in your saved list to compare prices and amenities.
+              </p>
+            </div>
           </li>
-          <li className="space-y-1">
-            <span className="font-semibold text-ink">Apply to book with the owner</span>
-            <p className="text-caption text-muted-ink mt-1">
-              Submit your move-in date and duration directly to verified property owners.
-            </p>
+          <li className="flex items-start gap-4 rounded-sm border border-hairline bg-card p-4 sm:p-5">
+            <span
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-[var(--mint-slip-border)] bg-mint-slip text-caption font-bold text-[var(--mint-slip-ink)]"
+              aria-hidden="true"
+            >
+              3
+            </span>
+            <div>
+              <h3 className="font-semibold text-body text-ink">
+                Apply to book with the owner
+              </h3>
+              <p className="text-caption text-muted-ink mt-1">
+                Submit your move-in date and duration directly to verified property owners.
+              </p>
+            </div>
           </li>
         </ol>
       </section>

@@ -57,6 +57,32 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
     "This request has already changed. Refresh to see its current status.",
   GENDER_REQUIRED:
     "Set your gender on your profile before choosing a same-gender roommate.",
+  KYC_REQUIRED:
+    "Owner identity verification (KYC) must be approved before creating or submitting listings.",
+  KYC_FILES_MISSING:
+    "Please upload both the front of your ID and a selfie before submitting.",
+  LISTING_LIMIT:
+    "You have reached the maximum of 20 active or draft listings.",
+  LISTING_INCOMPLETE:
+    "Complete all required listing details and upload 3 to 15 photos before submitting.",
+  UPLOAD_NOT_FOUND:
+    "One of the uploaded files could not be verified. Please re-upload and try again.",
+  BOOKING_SLOT_TAKEN:
+    "The last available slot for this room was already filled.",
+  SLOT_INVALID:
+    "Proposed tour slots must be on the hour or half hour, between 2 hours and 30 days from now.",
+  DUPLICATE_TOUR:
+    "You already have an active tour request for this room.",
+  TOO_MANY_TOURS:
+    "You have reached the limit of 5 active tour requests.",
+  MEETING_LINK_REQUIRED:
+    "Enter a video call link (Google Meet, Zoom, or WhatsApp) to confirm a video tour.",
+  LINK_NOT_ALLOWED:
+    "Only Google Meet, Zoom, or WhatsApp call links are allowed for video tours.",
+  REVIEW_NOT_ELIGIBLE:
+    "Only students who have completed a stay or checked in at least 30 days ago can review.",
+  ALREADY_REVIEWED:
+    "You have already submitted a review for this property.",
 };
 
 export function friendlyMessage(e: unknown): string {

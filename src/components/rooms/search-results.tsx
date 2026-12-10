@@ -20,6 +20,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { RiFilter3Line } from "@remixicon/react";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useCities } from "@/hooks/use-cities";
 import { useAuth } from "@/lib/auth/auth-provider";
 
 export function SearchResults() {
@@ -29,6 +30,7 @@ export function SearchResults() {
   const { status: authStatus, firebaseUser } = useAuth();
 
   const filters = parseSearchParams(searchParams);
+  const { cities } = useCities(filters.city);
   // The URL updates on every keystroke; the API is queried once typing pauses
   // (guests are limited to 60 searches a minute).
   // Debounce the serialized params (a stable string) to avoid re-render loops.
@@ -81,7 +83,8 @@ export function SearchResults() {
 
   const allRooms: RoomCard[] = data?.pages.flatMap((page) => page.items) ?? [];
   const total = data?.pages[0]?.total ?? allRooms.length;
-  const currentCityName = cityName(filters.city);
+  const facets = data?.pages[0]?.facets;
+  const currentCityName = cityName(filters.city, cities);
 
   // Count active non-default filters
   let activeFiltersCount = 0;
@@ -129,6 +132,7 @@ export function SearchResults() {
           <SheetContent side="left" className="bg-paper p-6 w-80 overflow-y-auto">
             <FiltersForm
               filters={filters}
+              facets={facets}
               onChange={updateFilters}
               onClear={handleClearFilters}
               onCloseSheet={() => setMobileSheetOpen(false)}
@@ -141,10 +145,11 @@ export function SearchResults() {
         {/* Desktop Sidebar Filters */}
         <aside
           aria-label="Filters"
-          className="hidden lg:block lg:col-span-3 rounded-sm border border-hairline bg-paper p-5 h-fit sticky top-20"
+          className="hidden lg:block lg:col-span-3 rounded-sm border border-hairline bg-card p-5 h-fit sticky top-20"
         >
           <FiltersForm
             filters={filters}
+            facets={facets}
             onChange={updateFilters}
             onClear={handleClearFilters}
           />

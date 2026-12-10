@@ -1,35 +1,62 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
-  CITIES,
   VALID_ROOM_TYPES,
   VALID_GENDER_POLICIES,
   VALID_AMENITIES,
   type RoomFilters,
   type SortOption,
 } from "@/lib/search-params";
-import {
-  formatRoomType,
-  formatAmenity,
-} from "@/lib/api/format";
+import { formatRoomType, formatAmenity } from "@/lib/api/format";
+import type { SearchFacets } from "@/lib/api";
+import { useCities } from "@/hooks/use-cities";
+import { SearchSuggestInput } from "./search-suggest-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export interface FiltersFormProps {
   filters: RoomFilters;
+  facets?: SearchFacets;
   onChange: (nextFilters: RoomFilters) => void;
   onClear: () => void;
   onCloseSheet?: () => void;
 }
 
+function toFacetMap(
+  items?: Array<{ value: string; count: number }>
+): Map<string, number> {
+  const map = new Map<string, number>();
+  if (!items) return map;
+  for (const item of items) {
+    map.set(item.value, item.count);
+  }
+  return map;
+}
+
 export function FiltersForm({
   filters,
+  facets,
   onChange,
   onClear,
   onCloseSheet,
 }: FiltersFormProps) {
+  const { cities } = useCities(filters.city);
+
+  const roomTypeCounts = useMemo(
+    () => toFacetMap(facets?.roomType),
+    [facets?.roomType]
+  );
+  const genderCounts = useMemo(
+    () => toFacetMap(facets?.genderPolicy),
+    [facets?.genderPolicy]
+  );
+  const amenityCounts = useMemo(
+    () => toFacetMap(facets?.amenities),
+    [facets?.amenities]
+  );
+
   const handleCityChange = (city: string) => {
     onChange({ ...filters, city });
   };
@@ -61,7 +88,9 @@ export function FiltersForm({
     onChange({ ...filters, roomType: next });
   };
 
-  const handleGenderPolicyChange = (policy: (typeof VALID_GENDER_POLICIES)[number] | "all") => {
+  const handleGenderPolicyChange = (
+    policy: (typeof VALID_GENDER_POLICIES)[number] | "all"
+  ) => {
     onChange({
       ...filters,
       genderPolicy: policy === "all" ? undefined : policy,
@@ -114,9 +143,9 @@ export function FiltersForm({
           id="filter-city"
           value={filters.city}
           onChange={(e) => handleCityChange(e.target.value)}
-          className="w-full rounded border border-control-border bg-paper px-3 py-2 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
+          className="h-9 w-full rounded border border-control-border bg-paper px-3 py-1 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
         >
-          {CITIES.map((c) => (
+          {cities.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
             </option>
@@ -124,17 +153,18 @@ export function FiltersForm({
         </select>
       </div>
 
-      {/* Locality or College */}
+      {/* Locality or College with suggest autocomplete */}
       <div className="space-y-1.5">
         <label htmlFor="filter-q" className="block text-caption font-medium text-ink">
           College or locality
         </label>
-        <Input
+        <SearchSuggestInput
           id="filter-q"
+          name="q"
+          city={filters.city}
           placeholder="e.g. IIPS or Vijay Nagar"
           value={filters.q || ""}
-          onChange={(e) => handleQueryChange(e.target.value)}
-          className="border-control-border text-caption"
+          onChange={handleQueryChange}
         />
       </div>
 
@@ -145,7 +175,9 @@ export function FiltersForm({
         </legend>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="filter-min-rent" className="sr-only">Minimum rent per month</label>
+            <label htmlFor="filter-min-rent" className="sr-only">
+              Minimum rent per month
+            </label>
             <Input
               id="filter-min-rent"
               type="number"
@@ -156,7 +188,9 @@ export function FiltersForm({
             />
           </div>
           <div>
-            <label htmlFor="filter-max-rent" className="sr-only">Maximum rent per month</label>
+            <label htmlFor="filter-max-rent" className="sr-only">
+              Maximum rent per month
+            </label>
             <Input
               id="filter-max-rent"
               type="number"
@@ -178,7 +212,7 @@ export function FiltersForm({
           id="filter-sort"
           value={filters.sort || "newest"}
           onChange={(e) => handleSortChange(e.target.value as SortOption)}
-          className="w-full rounded border border-control-border bg-paper px-3 py-2 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
+          className="h-9 w-full rounded border border-control-border bg-paper px-3 py-1 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
         >
           {filters.q && <option value="relevance">Relevance</option>}
           <option value="newest">Newest</option>
@@ -195,16 +229,24 @@ export function FiltersForm({
           {VALID_ROOM_TYPES.map((type) => {
             const checked = filters.roomType.includes(type);
             const id = `room-type-${type}`;
+            const count = roomTypeCounts.get(type);
             return (
-              <div key={type} className="flex items-center gap-2">
-                <Checkbox
-                  id={id}
-                  checked={checked}
-                  onCheckedChange={() => handleRoomTypeToggle(type)}
-                />
-                <label htmlFor={id} className="text-caption text-ink cursor-pointer select-none">
-                  {formatRoomType(type)}
-                </label>
+              <div key={type} className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={id}
+                    checked={checked}
+                    onCheckedChange={() => handleRoomTypeToggle(type)}
+                  />
+                  <label htmlFor={id} className="text-caption text-ink cursor-pointer select-none">
+                    {formatRoomType(type)}
+                  </label>
+                </div>
+                {facets && (
+                  <span className="text-xs text-muted-ink tabular-nums">
+                    {count ?? 0}
+                  </span>
+                )}
               </div>
             );
           })}
@@ -220,26 +262,40 @@ export function FiltersForm({
             { value: "any", label: "Anyone welcome" },
             { value: "male_only", label: "Men only" },
             { value: "female_only", label: "Women only" },
-          ].map((opt) => (
-            <label key={opt.value} className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="radio"
-                name="genderPolicy"
-                checked={
-                  opt.value === "all"
-                    ? !filters.genderPolicy
-                    : filters.genderPolicy === opt.value
-                }
-                onChange={() =>
-                  handleGenderPolicyChange(
-                    opt.value as (typeof VALID_GENDER_POLICIES)[number] | "all"
-                  )
-                }
-                className="text-ballpoint focus:ring-ballpoint"
-              />
-              <span>{opt.label}</span>
-            </label>
-          ))}
+          ].map((opt) => {
+            const count =
+              opt.value === "all" ? undefined : genderCounts.get(opt.value);
+            return (
+              <label
+                key={opt.value}
+                className="flex items-center justify-between gap-2 cursor-pointer select-none"
+              >
+                <span className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="genderPolicy"
+                    checked={
+                      opt.value === "all"
+                        ? !filters.genderPolicy
+                        : filters.genderPolicy === opt.value
+                    }
+                    onChange={() =>
+                      handleGenderPolicyChange(
+                        opt.value as (typeof VALID_GENDER_POLICIES)[number] | "all"
+                      )
+                    }
+                    className="accent-[var(--ballpoint)]"
+                  />
+                  <span>{opt.label}</span>
+                </span>
+                {facets && opt.value !== "all" && (
+                  <span className="text-xs text-muted-ink tabular-nums">
+                    {count ?? 0}
+                  </span>
+                )}
+              </label>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -264,7 +320,7 @@ export function FiltersForm({
                 onChange={() =>
                   handleTenancyToggle(opt.value as "whole_unit" | "per_bed" | "all")
                 }
-                className="text-ballpoint focus:ring-ballpoint"
+                className="accent-[var(--ballpoint)]"
               />
               <span>{opt.label}</span>
             </label>
@@ -279,16 +335,24 @@ export function FiltersForm({
           {VALID_AMENITIES.map((am) => {
             const checked = filters.amenities.includes(am);
             const id = `amenity-${am}`;
+            const count = amenityCounts.get(am);
             return (
-              <div key={am} className="flex items-center gap-2">
-                <Checkbox
-                  id={id}
-                  checked={checked}
-                  onCheckedChange={() => handleAmenityToggle(am)}
-                />
-                <label htmlFor={id} className="text-caption text-ink cursor-pointer select-none">
-                  {formatAmenity(am)}
-                </label>
+              <div key={am} className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={id}
+                    checked={checked}
+                    onCheckedChange={() => handleAmenityToggle(am)}
+                  />
+                  <label htmlFor={id} className="text-caption text-ink cursor-pointer select-none">
+                    {formatAmenity(am)}
+                  </label>
+                </div>
+                {facets && (
+                  <span className="text-xs text-muted-ink tabular-nums">
+                    {count ?? 0}
+                  </span>
+                )}
               </div>
             );
           })}
