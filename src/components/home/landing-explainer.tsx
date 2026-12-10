@@ -647,7 +647,38 @@ export function LandingExplainer({ cities }: { cities: CityOption[] }) {
           </p>
         </div>
 
-        <div className="mt-8 overflow-x-auto rounded-sm border border-hairline bg-card">
+        {/* Mobile stacked comparison (avoids horizontal scrolling on 360px-640px screens) */}
+        <div className="mt-8 space-y-3 md:hidden">
+          {COMPARISON_ROWS.map((row) => (
+            <div
+              key={row.topic}
+              className="rounded-sm border border-hairline bg-card p-4 space-y-2.5"
+            >
+              <h3 className="font-heading text-body font-semibold text-ink">
+                {row.topic}
+              </h3>
+              <div className="space-y-1 text-caption">
+                <p className="text-muted-ink">
+                  <span className="font-semibold text-ink">Traditional broker: </span>
+                  {row.broker}
+                </p>
+                <p className="text-ink flex items-start gap-1.5">
+                  <RiCheckLine
+                    className="size-4 text-jade-accent shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <span className="font-semibold text-jade-accent">Student Nest: </span>
+                    {row.studentNest}
+                  </span>
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop comparison table */}
+        <div className="mt-8 hidden md:block overflow-x-auto rounded-sm border border-hairline bg-card">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-hairline bg-paper">
