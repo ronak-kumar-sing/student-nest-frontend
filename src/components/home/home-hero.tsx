@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { useCities } from "@/hooks/use-cities";
 import { DemoSignIn } from "@/components/auth/demo-sign-in";
 import { SearchSuggestInput } from "@/components/rooms/search-suggest-input";
+import { LandingExplainer } from "@/components/home/landing-explainer";
 import { cityName, filtersToSearchParams } from "@/lib/search-params";
 import { formatRupees, formatRoomType, formatGenderPolicy } from "@/lib/api/format";
 import { Handbill } from "@/components/handbill/handbill";
@@ -164,6 +165,25 @@ export function HomeHero() {
             </div>
           )}
 
+          {/* Section quick-jump links */}
+          <nav aria-label="Guide sections" className="flex flex-wrap items-center gap-2 pt-1">
+            {[
+              { href: "#cities", label: "Cities & campuses" },
+              { href: "#how-it-works", label: "Student & owner steps" },
+              { href: "#features", label: "All features" },
+              { href: "#trust", label: "Zero brokerage" },
+              { href: "#faq", label: "Questions" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-sm border border-hairline bg-card px-3 py-1 text-caption font-medium text-ink hover:border-ballpoint hover:text-ballpoint transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
           {/* Below lg: Handbill preview shown here */}
           <div className="lg:hidden pt-4">
             {isLoading && (
@@ -310,62 +330,7 @@ export function HomeHero() {
         </div>
       </div>
 
-      {/* How it works: Single-column vertical list of 3 steps */}
-      <section className="mt-20 pt-10 border-t border-hairline" aria-label="How it works">
-        <h2 className="font-heading text-title font-semibold text-ink">
-          How it works
-        </h2>
-        <ol className="mt-6 flex flex-col gap-4 max-w-2xl">
-          <li className="flex items-start gap-4 rounded-sm border border-hairline bg-card p-4 sm:p-5">
-            <span
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-[var(--marigold-border)] bg-marigold text-caption font-bold text-[var(--marigold-ink)]"
-              aria-hidden="true"
-            >
-              1
-            </span>
-            <div>
-              <h3 className="font-semibold text-body text-ink">
-                Search near your college
-              </h3>
-              <p className="text-caption text-muted-ink mt-1">
-                Find rooms and paying guest accommodations within walking distance of campus.
-              </p>
-            </div>
-          </li>
-          <li className="flex items-start gap-4 rounded-sm border border-hairline bg-card p-4 sm:p-5">
-            <span
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-[var(--pink-slip-border)] bg-pink-slip text-caption font-bold text-[var(--pink-slip-ink)]"
-              aria-hidden="true"
-            >
-              2
-            </span>
-            <div>
-              <h3 className="font-semibold text-body text-ink">
-                Save rooms you like
-              </h3>
-              <p className="text-caption text-muted-ink mt-1">
-                Keep shortlisted rooms in your saved list to compare prices and amenities.
-              </p>
-            </div>
-          </li>
-          <li className="flex items-start gap-4 rounded-sm border border-hairline bg-card p-4 sm:p-5">
-            <span
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-[var(--mint-slip-border)] bg-mint-slip text-caption font-bold text-[var(--mint-slip-ink)]"
-              aria-hidden="true"
-            >
-              3
-            </span>
-            <div>
-              <h3 className="font-semibold text-body text-ink">
-                Apply to book with the owner
-              </h3>
-              <p className="text-caption text-muted-ink mt-1">
-                Submit your move-in date and duration directly to verified property owners.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </section>
+      <LandingExplainer cities={cities} />
     </div>
   );
 }
