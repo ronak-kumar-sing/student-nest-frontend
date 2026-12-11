@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -10,7 +9,8 @@ import { TearOffStrip } from "@/components/handbill/tear-off-strip";
 import { formatRupees, formatRoomType, formatGenderPolicy, formatDate } from "@/lib/api/format";
 import { cityName } from "@/lib/search-params";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { addFavorite, removeFavorite, type RoomCard } from "@/lib/api";
+import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
+import { type RoomCard } from "@/lib/api";
 import { toast } from "sonner";
 
 export interface RoomRowProps {
@@ -24,12 +24,16 @@ export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowP
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { status, role } = useAuth();
-  const [override, setOverride] = React.useState<boolean | null>(null);
-  const saved = override ?? room.isFavorite ?? isFavorite;
-  const [saving, setSaving] = React.useState(false);
-  const queryClient = useQueryClient();
+  const favoriteMutation = useFavoriteMutation({ onFavoriteChange });
 
-  const handleToggleFavorite = async (e: React.MouseEvent) => {
+  const isMutatingThisRoom =
+    favoriteMutation.isPending &&
+    favoriteMutation.variables?.propertyId === room.id;
+  const saved = isMutatingThisRoom
+    ? favoriteMutation.variables.nextSaved
+    : (room.isFavorite ?? isFavorite);
+
+  const handleToggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -45,40 +49,27 @@ export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowP
       return;
     }
 
-    const nextSaved = !saved;
-    setOverride(nextSaved);
-    setSaving(true);
-    onFavoriteChange?.(room.id, nextSaved);
-
-    try {
-      if (nextSaved) {
-        await addFavorite(room.id);
-      } else {
-        await removeFavorite(room.id);
-      }
-      // Keep the other views (results, detail, saved list) in step with this change.
-      void queryClient.invalidateQueries({ queryKey: ["favorites"] });
-      void queryClient.invalidateQueries({ queryKey: ["rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["property", room.id] });
-    } catch {
-      setOverride(!nextSaved);
-      onFavoriteChange?.(room.id, !nextSaved);
-      toast.error("Could not update saved rooms. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    favoriteMutation.mutate({
+      propertyId: room.id,
+      nextSaved: !saved,
+    });
   };
 
   const tenancyLabel = room.tenancyType === "per_bed" ? "Per bed" : "Whole unit";
 
   return (
-    <li className="group relative flex flex-col sm:flex-row items-stretch rounded-sm border border-hairline bg-paper">
+    <li className="group relative flex flex-col sm:flex-row items-stretch rounded-sm border border-hairline bg-card">
       {/* Photo */}
       <Link
         href={`/rooms/${room.id}`}
         className="relative aspect-4/3 w-full shrink-0 overflow-hidden sm:w-48 sm:h-auto md:w-60 bg-paper border-b sm:border-b-0 sm:border-r border-hairline"
       >
-        <RoomPhoto src={room.coverImageUrl} alt={room.title} fill />
+        <RoomPhoto
+          src={room.coverImageUrl}
+          alt={room.title}
+          roomType={room.roomType}
+          fill
+        />
       </Link>
 
       {/* Main Details */}
@@ -101,15 +92,15 @@ export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowP
             <button
               type="button"
               onClick={handleToggleFavorite}
-              disabled={saving}
+              disabled={isMutatingThisRoom}
               aria-pressed={saved}
               aria-label={saved ? "Remove from saved" : "Save room"}
               className="p-1.5 text-muted-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
             >
               {saved ? (
-                <RiHeartFill className="size-5 text-[#C5221F]" />
+                <RiHeartFill className="size-5 text-destructive" aria-hidden="true" />
               ) : (
-                <RiHeartLine className="size-5" />
+                <RiHeartLine className="size-5" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -144,7 +135,7 @@ export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowP
               <>
                 <li className="h-3 w-px bg-hairline" aria-hidden="true" />
                 <li className="flex items-center gap-1 font-medium text-ink">
-                  <RiStarFill className="size-3.5 text-marigold" />
+                  <RiStarFill className="size-3.5 text-star-amber" aria-hidden="true" />
                   <span>{room.ratingAvg.toFixed(1)}</span>
                   <span className="text-muted-ink">({room.ratingCount})</span>
                 </li>
@@ -155,7 +146,7 @@ export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowP
       </div>
 
       {/* Right Edge: Vertical Tear-off strip tab in slip colour */}
-      <div className="shrink-0 bg-marigold flex items-center justify-center border-t sm:border-t-0 sm:border-l border-hairline">
+      <div className="shrink-0 bg-marigold text-[var(--marigold-ink)] flex items-center justify-center border-t sm:border-t-0 sm:border-l border-[var(--marigold-border)]">
         <TearOffStrip
           label="Contact owner"
           href={`/rooms/${room.id}`}

@@ -3,13 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  getProperty,
-  addFavorite,
-  removeFavorite,
-  type PropertyPublic,
-} from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { getProperty, type PropertyPublic } from "@/lib/api";
 import {
   formatRupees,
   formatRoomType,
@@ -21,13 +16,17 @@ import {
 import { isApiError } from "@/lib/api/errors";
 import { cityName } from "@/lib/search-params";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
 import { RoomPhoto } from "./room-photo";
 import { ApplyPanel } from "./apply-panel";
+import { RoomReviews } from "./room-reviews";
 import { ErrorState } from "@/components/states/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import {
   RiShieldCheckFill,
+  RiShieldKeyholeLine,
+  RiMapPinLine,
   RiHeartLine,
   RiHeartFill,
   RiArrowLeftLine,
@@ -59,10 +58,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
   });
 
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
-  const [override, setOverride] = useState<boolean | null>(null);
-  const saved = override ?? property?.isFavorite ?? false;
-  const [saving, setSaving] = useState(false);
-  const queryClient = useQueryClient();
+  const favoriteMutation = useFavoriteMutation();
 
   if (isLoading) {
     return (
@@ -118,8 +114,14 @@ export function RoomDetail({ id }: RoomDetailProps) {
 
   const images = property.images ?? [];
   const activeImage = images[selectedPhotoIndex] || images[0];
+  const isMutatingThisProperty =
+    favoriteMutation.isPending &&
+    favoriteMutation.variables?.propertyId === property.id;
+  const saved = isMutatingThisProperty
+    ? favoriteMutation.variables.nextSaved
+    : (property.isFavorite ?? false);
 
-  const handleToggleFavorite = async () => {
+  const handleToggleFavorite = () => {
     if (status !== "signed-in") {
       router.push(`/login?next=/rooms/${id}`);
       return;
@@ -129,29 +131,16 @@ export function RoomDetail({ id }: RoomDetailProps) {
       return;
     }
 
-    const nextSaved = !saved;
-    setOverride(nextSaved);
-    setSaving(true);
-
-    try {
-      if (nextSaved) {
-        await addFavorite(property.id);
-      } else {
-        await removeFavorite(property.id);
-      }
-      // Keep the other views (results, detail, saved list) in step with this change.
-      void queryClient.invalidateQueries({ queryKey: ["favorites"] });
-      void queryClient.invalidateQueries({ queryKey: ["rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["property", property.id] });
-    } catch {
-      setOverride(!nextSaved);
-      toast.error("Could not update saved rooms. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    favoriteMutation.mutate({
+      propertyId: property.id,
+      nextSaved: !saved,
+    });
   };
 
   const isOwnerVerified = property.owner?.ownerBadge?.verified;
+  const resolvedCity = cityName(
+    property.address.citySlug || property.address.city
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
@@ -178,10 +167,11 @@ export function RoomDetail({ id }: RoomDetailProps) {
         <div className="lg:col-span-8 space-y-8">
           {/* Gallery */}
           <div className="space-y-3">
-            <div className="relative aspect-16/9 w-full overflow-hidden rounded-sm border border-hairline bg-paper">
+            <div className="relative aspect-16/9 w-full overflow-hidden rounded-sm border border-hairline bg-card">
               <RoomPhoto
                 src={activeImage?.url}
                 alt={`${property.title} photo ${selectedPhotoIndex + 1} of ${images.length || 1}`}
+                roomType={property.roomType}
                 fill
                 priority
               />
@@ -204,6 +194,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
                     <RoomPhoto
                       src={img.url}
                       alt={`${property.title} thumbnail ${idx + 1}`}
+                      roomType={property.roomType}
                       fill
                     />
                   </button>
@@ -221,25 +212,69 @@ export function RoomDetail({ id }: RoomDetailProps) {
               <button
                 type="button"
                 onClick={handleToggleFavorite}
-                disabled={saving}
+                disabled={isMutatingThisProperty}
                 aria-pressed={saved}
                 aria-label={saved ? "Remove from saved" : "Save room"}
                 className="p-2 text-muted-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer shrink-0"
               >
                 {saved ? (
-                  <RiHeartFill className="size-6 text-[#C5221F]" />
+                  <RiHeartFill className="size-6 text-destructive" aria-hidden="true" />
                 ) : (
-                  <RiHeartLine className="size-6" />
+                  <RiHeartLine className="size-6" aria-hidden="true" />
                 )}
               </button>
             </div>
             <p className="mt-1 text-body text-muted-ink">
-              {property.address.locality}, {cityName(property.address.citySlug || property.address.city)}
+              {property.address.locality}, {resolvedCity}
             </p>
           </div>
 
+          {/* Location Privacy Notice / Revealed Address */}
+          {property.addressRevealed && property.address.line1 ? (
+            <section
+              aria-label="Exact property address"
+              className="rounded-sm border border-[var(--mint-slip-border)] bg-mint-slip p-4 text-[var(--mint-slip-ink)] space-y-1"
+            >
+              <div className="flex items-center gap-2 font-semibold text-body">
+                <RiMapPinLine className="size-4 shrink-0" aria-hidden="true" />
+                <span>Exact address unlocked</span>
+              </div>
+              <p className="text-caption">
+                {property.address.line1}
+                {property.address.line2 ? `, ${property.address.line2}` : ""},{" "}
+                {property.address.locality}, {resolvedCity}{" "}
+                {property.address.pincode}
+              </p>
+              {property.exactLocation && (
+                <p className="text-xs opacity-90 tabular-nums">
+                  Coordinates: {property.exactLocation.lat.toFixed(4)},{" "}
+                  {property.exactLocation.lng.toFixed(4)}
+                </p>
+              )}
+            </section>
+          ) : (
+            <div
+              role="note"
+              className="rounded-sm border border-[var(--marigold-border)] bg-marigold p-4 text-[var(--marigold-ink)] flex items-start gap-3"
+            >
+              <RiShieldKeyholeLine
+                className="size-5 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5 text-caption">
+                <p className="font-semibold">
+                  Approximate area shown for owner &amp; resident privacy
+                </p>
+                <p>
+                  Exact street address and pin coordinates unlock automatically
+                  once your booking is approved or your tour is confirmed.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Owner Block */}
-          <div className="rounded-sm border border-hairline bg-paper p-4 flex items-center justify-between">
+          <div className="rounded-sm border border-hairline bg-card p-4 flex items-center justify-between">
             <div>
               <span className="text-caption text-muted-ink">Listed by owner</span>
               <p className="font-heading text-lead font-semibold text-ink">
@@ -247,8 +282,8 @@ export function RoomDetail({ id }: RoomDetailProps) {
               </p>
             </div>
             {isOwnerVerified && (
-              <span className="inline-flex items-center gap-1 rounded bg-mint-slip px-2.5 py-1 text-caption font-semibold text-ink">
-                <RiShieldCheckFill className="size-4" />
+              <span className="inline-flex items-center gap-1 rounded border border-[var(--mint-slip-border)] bg-mint-slip px-2.5 py-1 text-caption font-semibold text-[var(--mint-slip-ink)]">
+                <RiShieldCheckFill className="size-4 text-[var(--jade-accent)]" aria-hidden="true" />
                 <span>Verified owner</span>
               </span>
             )}
@@ -356,7 +391,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
                 {property.amenities.map((am) => (
                   <li
                     key={am}
-                    className="rounded-sm border border-hairline bg-paper px-3 py-1.5 text-caption font-medium text-ink"
+                    className="rounded-sm border border-hairline bg-card px-3 py-1.5 text-caption font-medium text-ink"
                   >
                     {formatAmenity(am)}
                   </li>
@@ -444,6 +479,9 @@ export function RoomDetail({ id }: RoomDetailProps) {
               </p>
             </div>
           )}
+
+          {/* Tenant Reviews */}
+          <RoomReviews propertyId={property.id} />
         </div>
 
         {/* Right Column: Sticky Apply Panel (cols 9-12) */}

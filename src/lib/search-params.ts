@@ -246,9 +246,21 @@ export function filtersToApiQuery(filters: RoomFilters): Record<string, string |
   };
 }
 
-export function cityName(slug: string | null | undefined): string {
+export function cityName(
+  slug: string | null | undefined,
+  cities?: ReadonlyArray<{ slug: string; name: string }>
+): string {
   if (!slug) return "";
-  const found = CITIES.find((c) => c.slug.toLowerCase() === slug.toLowerCase());
+  const normalized = slug.trim().toLowerCase();
+  if (!normalized) return "";
+  const dynamicMatch = cities?.find((c) => c.slug.toLowerCase() === normalized);
+  if (dynamicMatch) return dynamicMatch.name;
+  const found = CITIES.find((c) => c.slug.toLowerCase() === normalized);
   if (found) return found.name;
-  return slug.charAt(0).toUpperCase() + slug.slice(1);
+  return normalized
+    .replace(/[-_]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }

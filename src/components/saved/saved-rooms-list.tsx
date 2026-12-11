@@ -2,11 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
-import { getFavorites, removeFavorite } from "@/lib/api";
+import { getFavorites } from "@/lib/api";
 import { formatRupees, formatDate } from "@/lib/api/format";
 import { cityName } from "@/lib/search-params";
+import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
 import { RoomPhoto } from "@/components/rooms/room-photo";
 import { StatusChip } from "@/components/handbill/status-chip";
 import { LoadingState } from "@/components/states/loading-state";
@@ -18,7 +19,6 @@ import { RiDeleteBinLine, RiArrowRightLine } from "@remixicon/react";
 
 export function SavedRoomsList() {
   const { ready, wrongRole } = useRequireAuth("student");
-  const queryClient = useQueryClient();
 
   const {
     data,
@@ -39,15 +39,7 @@ export function SavedRoomsList() {
     enabled: ready && !wrongRole,
   });
 
-  const removeMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await removeFavorite(id);
-      return id;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["favorites"] });
-    },
-  });
+  const favoriteMutation = useFavoriteMutation();
 
   if (!ready || isLoading) {
     return <LoadingState message="Loading your saved rooms..." />;
@@ -116,7 +108,8 @@ export function SavedRoomsList() {
       <div className="space-y-4">
         {items.map((room) => {
           const isPendingRemoval =
-            removeMutation.isPending && removeMutation.variables === room.id;
+            favoriteMutation.isPending &&
+            favoriteMutation.variables?.propertyId === room.id;
 
           return (
             <div
@@ -130,6 +123,7 @@ export function SavedRoomsList() {
                   <RoomPhoto
                     src={room.coverImageUrl}
                     alt={room.title}
+                    roomType={room.roomType}
                     fill
                     className="object-cover"
                   />
@@ -169,7 +163,12 @@ export function SavedRoomsList() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => removeMutation.mutate(room.id)}
+                  onClick={() =>
+                    favoriteMutation.mutate({
+                      propertyId: room.id,
+                      nextSaved: false,
+                    })
+                  }
                   disabled={isPendingRemoval}
                   className="text-muted-ink hover:text-destructive hover:border-destructive/40 text-caption gap-1.5"
                   aria-label={`Remove ${room.title} from saved`}

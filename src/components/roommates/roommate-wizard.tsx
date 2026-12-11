@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useId } from "react";
 import Link from "next/link";
 import { RiCloseLine } from "@remixicon/react";
-import { CITIES } from "@/lib/search-params";
+import { useCities } from "@/hooks/use-cities";
 import {
   WIZARD_STEPS,
   type WizardValues,
@@ -73,6 +73,7 @@ export function RoommateWizard({
   const [localityInput, setLocalityInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const { cities: cityOptions } = useCities(values.citySlug);
 
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const citySelectId = useId();
@@ -269,7 +270,7 @@ export function RoommateWizard({
               aria-describedby={errors.citySlug ? "city-error" : undefined}
               className="h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-sm text-ink outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
             >
-              {CITIES.map((c) => (
+              {cityOptions.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.name}
                 </option>

@@ -21,6 +21,8 @@ export function SiteHeader() {
     if (href === "/roommates") return pathname.startsWith("/roommates");
     if (href === "/profile") return pathname === "/profile";
     if (href === "/owner/listings") return pathname.startsWith("/owner/listings");
+    if (href === "/owner/requests") return pathname.startsWith("/owner/requests");
+    if (href === "/owner/analytics") return pathname.startsWith("/owner/analytics");
     return pathname === href;
   };
 
@@ -29,7 +31,11 @@ export function SiteHeader() {
   let desktopNavLinks: NavLink[] = [];
   if (status === "signed-in") {
     if (role === "owner") {
-      desktopNavLinks = [{ href: "/owner/listings", label: "My listings" }];
+      desktopNavLinks = [
+        { href: "/owner/listings", label: "My listings" },
+        { href: "/owner/requests", label: "Requests" },
+        { href: "/owner/analytics", label: "Analytics" },
+      ];
     } else if (role === "admin") {
       desktopNavLinks = [{ href: "/rooms", label: "Rooms" }];
     } else {

@@ -21,7 +21,8 @@ describe("roommate format helpers", () => {
     );
   });
 
-  it("formats locality slug into sentence case", () => {
-    expect(localityLabel("vijay-nagar")).toBe("Vijay nagar");
+  it("formats locality slug into title case", () => {
+    expect(localityLabel("vijay-nagar")).toBe("Vijay Nagar");
+    expect(localityLabel("bhanwar_kuan")).toBe("Bhanwar Kuan");
   });
 });

@@ -2,12 +2,14 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { RiImageLine } from "@remixicon/react";
+import { RiBuilding2Line } from "@remixicon/react";
+import { formatRoomType } from "@/lib/api/format";
 import { cn } from "@/lib/utils";
 
 export interface RoomPhotoProps {
   src?: string | null;
   alt: string;
+  roomType?: string;
   fill?: boolean;
   width?: number;
   height?: number;
@@ -18,25 +20,52 @@ export interface RoomPhotoProps {
 export function RoomPhoto({
   src,
   alt,
+  roomType,
   fill = true,
   width,
   height,
   className,
   priority = false,
 }: RoomPhotoProps) {
-  const [error, setError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const error = Boolean(src && failedSrc === src);
 
   if (!src || error) {
+    const typeLabel = roomType ? formatRoomType(roomType) : "Room photo";
+
     return (
       <div
+        role="img"
+        aria-label={alt || `${typeLabel} placeholder`}
         className={cn(
-          "flex items-center justify-center bg-paper border border-hairline text-muted-ink",
+          "relative flex flex-col items-center justify-center overflow-hidden bg-card border border-hairline text-ink select-none",
           fill ? "absolute inset-0 size-full" : "size-full",
           className
         )}
-        aria-hidden="true"
       >
-        <RiImageLine className="size-6 opacity-60" />
+        {/* Subtle architectural drafting grid */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-45"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+        />
+        {/* Corner blueprint frame marks */}
+        <div
+          aria-hidden="true"
+          className="relative z-10 flex flex-col items-center gap-1 rounded-sm border border-control-border/70 bg-paper/95 px-3 py-2 text-center shadow-2xs"
+        >
+          <RiBuilding2Line className="size-5 text-ballpoint" aria-hidden="true" />
+          <span className="font-heading text-xs font-semibold tracking-tight text-ink">
+            {typeLabel}
+          </span>
+          <span className="text-[11px] leading-tight text-muted-ink">
+            Photo unavailable
+          </span>
+        </div>
       </div>
     );
   }
@@ -49,7 +78,7 @@ export function RoomPhoto({
         fill
         unoptimized
         priority={priority}
-        onError={() => setError(true)}
+        onError={() => setFailedSrc(src)}
         className={cn("object-cover", className)}
         sizes="(max-width: 640px) 160px, 240px"
       />
@@ -64,7 +93,7 @@ export function RoomPhoto({
       height={height || 240}
       unoptimized
       priority={priority}
-      onError={() => setError(true)}
+      onError={() => setFailedSrc(src)}
       className={cn("object-cover", className)}
     />
   );
