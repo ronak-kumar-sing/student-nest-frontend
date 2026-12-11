@@ -54,10 +54,11 @@ export function buildCityOptions(
   return Array.from(bySlug.values());
 }
 
-export function useCities(selectedSlug?: string | null) {
+export function useCities(selectedSlug?: string | null, initialData?: CityDto[]) {
   const query = useQuery({
     queryKey: ["search", "cities"],
     queryFn: () => searchCities(),
+    initialData,
     staleTime: 5 * 60 * 1000,
     retry: false,
   });

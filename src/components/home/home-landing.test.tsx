@@ -200,4 +200,54 @@ describe("Landing page explainer & footer navigation", () => {
       screen.getByRole("link", { name: "Owner portal" })
     ).toHaveAttribute("href", "/owner/listings");
   });
+
+  it("renders SSR/ISR initialCities and initialFeaturedRooms immediately while client query is pending", () => {
+    mockSearchCities.mockImplementation(() => new Promise(() => {}));
+    mockSearchRooms.mockImplementation(() => new Promise(() => {}));
+
+    renderWithQuery(
+      <HomeHero
+        initialCities={[
+          {
+            slug: "indore",
+            name: "Indore",
+            state: "Madhya Pradesh",
+            listingCount: 7,
+          },
+        ]}
+        initialFeaturedRooms={{
+          items: [
+            {
+              id: "isr-room-1",
+              title: "Instant ISR Handbill Room",
+              coverImageUrl: "",
+              locality: "Bhawarkuan",
+              citySlug: "indore",
+              rentPaise: 900000,
+              roomType: "1rk",
+              genderPolicy: "any",
+              tenancyType: "whole_unit",
+              depositPaise: 1800000,
+              publicLocation: { lat: 22.69, lng: 75.87 },
+              ratingAvg: 0,
+              ratingCount: 0,
+              availableFrom: "2026-02-01T00:00:00.000Z",
+            },
+          ],
+          facets: {
+            roomType: [],
+            amenities: [],
+            genderPolicy: [],
+            rentHistogram: [],
+          },
+          nextCursor: null,
+          total: 1,
+          hasMore: false,
+        }}
+      />
+    );
+
+    expect(screen.getAllByText("Instant ISR Handbill Room").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("7 open listings")).toBeInTheDocument();
+  });
 });

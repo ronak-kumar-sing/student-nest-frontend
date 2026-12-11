@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -8,11 +10,22 @@ export interface LoadingStateProps {
   className?: string;
 }
 
+const COLD_START_HINT_DELAY_MS = 4000;
+
 export function LoadingState({
   message = "Loading rooms",
   rows = 3,
   className,
 }: LoadingStateProps) {
+  const [showWakeHint, setShowWakeHint] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowWakeHint(true);
+    }, COLD_START_HINT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div
       className={cn(
@@ -29,6 +42,11 @@ export function LoadingState({
           <Skeleton className="h-4 w-1/2 bg-hairline/40" />
         </div>
       ))}
+      {showWakeHint && (
+        <p className="pt-1 text-caption text-muted-ink">
+          Waking up the backend server—first request after idle can take up to 50 seconds.
+        </p>
+      )}
     </div>
   );
 }

@@ -4,7 +4,12 @@ import React, { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { searchRooms, type RoomCard } from "@/lib/api";
+import {
+  searchRooms,
+  type CityDto,
+  type RoomCard,
+  type SearchRoomsResponse,
+} from "@/lib/api";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useCities } from "@/hooks/use-cities";
 import { DemoSignIn } from "@/components/auth/demo-sign-in";
@@ -20,14 +25,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/states/error-state";
 import { cn } from "@/lib/utils";
 
-export function HomeHero() {
+export interface HomeHeroProps {
+  initialCities?: CityDto[];
+  initialFeaturedRooms?: SearchRoomsResponse;
+}
+
+export function HomeHero({ initialCities, initialFeaturedRooms }: HomeHeroProps = {}) {
   const router = useRouter();
   const { status: authStatus } = useAuth();
   const [city, setCity] = useState("indore");
   const [q, setQ] = useState("");
   const [maxRent, setMaxRent] = useState("");
 
-  const { cities } = useCities(city);
+  const { cities } = useCities(city, initialCities);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,6 +67,8 @@ export function HomeHero() {
         limit: 3,
       });
     },
+    initialData: initialFeaturedRooms,
+    staleTime: 2 * 60 * 1000,
   });
 
   const rooms: RoomCard[] = previewData?.items ?? [];
