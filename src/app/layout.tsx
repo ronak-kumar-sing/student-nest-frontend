@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { MobileNav } from "@/components/site/mobile-nav";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
@@ -59,6 +61,7 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
+          <Suspense fallback={null}><MobileNav /></Suspense>
         </Providers>
       </body>
     </html>

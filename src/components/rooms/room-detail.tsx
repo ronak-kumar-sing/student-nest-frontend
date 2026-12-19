@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
 import { RoomPhoto, isSeedSwatch } from "./room-photo";
 import { PropertyMap, propertyPoint, validPoint } from "./room-map";
+import { Negotiate } from "@/components/messages/negotiate";
 import { ApplyPanel } from "./apply-panel";
 import { RoomReviews } from "./room-reviews";
 import { ErrorState } from "@/components/states/error-state";
@@ -272,6 +273,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
             )}
           </div>
 
+          <div className="lg:hidden"><Negotiate id={property.id} rent={property.rentPaise} /></div>
           {/* Location Privacy Notice / Revealed Address */}
           {property.addressRevealed && property.address.line1 ? (
             <section

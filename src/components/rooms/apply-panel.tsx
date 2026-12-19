@@ -4,23 +4,18 @@ import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { generateIdempotencyKey } from "@/lib/api/idempotency";
 import { createBooking, type PropertyPublic } from "@/lib/api";
 import { formatRupees } from "@/lib/api/format";
 import { friendlyMessage, isApiError } from "@/lib/api/errors";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Negotiate } from "@/components/messages/negotiate";
 import { TourRequestDialog } from "./tour-request-dialog";
 import { RiCalendarScheduleLine } from "@remixicon/react";
 
 export interface ApplyPanelProps {
   property: PropertyPublic;
-}
-
-function generateIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `key-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 }
 
 export function ApplyPanel({ property }: ApplyPanelProps) {
@@ -120,6 +115,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
         )}
       </div>
 
+      <div className="hidden lg:block"><Negotiate id={property.id} rent={property.rentPaise} /></div>
       {/* Success State */}
       {success ? (
         <div className="space-y-4">

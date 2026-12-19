@@ -389,3 +389,21 @@
     opacity: 1 !important;
   }
 }
+
+@media (width < 48rem) {
+  body:has(.mobile-tabs) {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+  html:has(.mobile-tabs) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  body:has(input:focus, textarea:focus) .mobile-tabs {
+    display: none;
+  }
+  input, textarea, select {
+    font-size: max(16px, 1em);
+  }
+}
+#download {
+  scroll-margin-top: 7rem;
+}

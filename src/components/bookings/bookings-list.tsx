@@ -485,6 +485,10 @@ export function BookingsList() {
                       </div>
                     </div>
 
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                      <span>Deposit <strong>{formatRupees(booking.agreedDepositPaise)}</strong></span>
+                    </div>
+
                     {booking.status === "pending" && (
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded border border-hairline bg-paper text-caption text-ink">
                         <div className="flex items-center gap-2">
@@ -569,7 +573,13 @@ export function BookingsList() {
                     )}
 
                     {booking.status === "approved" && (
-                      <div className="flex justify-end">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Link
+                          href={`/checkout?booking=${encodeURIComponent(booking.id)}`}
+                          className="inline-flex min-h-11 items-center rounded-full bg-sun px-4 text-sm font-semibold text-midnight hover:bg-[#ffda77]"
+                        >
+                          Try Razorpay · Test only
+                        </Link>
                         <Button
                           type="button"
                           variant="outline"

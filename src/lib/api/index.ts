@@ -1,3 +1,4 @@
+import { generateIdempotencyKey } from "./idempotency";
 import { createApiClient } from "./client";
 import { env } from "@/lib/env";
 import { getFirebaseAuth } from "@/lib/firebase";
@@ -375,3 +376,33 @@ export const verificationAction = (
     `/verification/requests/${id}/actions`,
     { body: { action }, auth: "required" }
   );
+
+export type Thread = components["schemas"]["ThreadDto"];
+export type Message = components["schemas"]["MessageDto"];
+type InboxPage<T> = { items: T[]; nextCursor?: string | null; hasMore: boolean };
+
+export const listThreads = (cursor?: string) =>
+  api.request<InboxPage<Thread>>("GET", "/inquiries", { auth: "required", query: { cursor } });
+
+export const listMessages = (id: string, cursor?: string) =>
+  api.request<InboxPage<Message>>("GET", `/inquiries/${encodeURIComponent(id)}/messages`, {
+    auth: "required",
+    query: { cursor },
+  });
+
+export const openConversation = (propertyId: string, text: string) =>
+  api.request<Thread>("POST", "/inquiries", {
+    auth: "required",
+    body: { propertyId, text },
+    headers: { "Idempotency-Key": generateIdempotencyKey() },
+  });
+
+export const sendMessage = (id: string, text: string) =>
+  api.request<Message>("POST", `/inquiries/${encodeURIComponent(id)}/messages`, {
+    auth: "required",
+    body: { text },
+    headers: { "Idempotency-Key": generateIdempotencyKey() },
+  });
+
+export const readThread = (id: string) =>
+  api.request<Thread>("POST", `/inquiries/${encodeURIComponent(id)}/read`, { auth: "required" });

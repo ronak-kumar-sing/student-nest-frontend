@@ -100,7 +100,7 @@ export function RoomSearchMap({ rooms }: { rooms: RoomCard[] }) {
   if (!room) {
     return (
       <p role="status" className="rounded-2xl border border-hairline bg-card p-6 text-muted-ink">
-        Map locations are unavailable for these rooms. Switch to List to see the results.
+        Map locations are unavailable for these rooms. Use the room list to see the results.
       </p>
     );
   }
@@ -117,7 +117,7 @@ export function RoomSearchMap({ rooms }: { rooms: RoomCard[] }) {
           {mapped.length !== rooms.length && ` · ${mapped.length} of ${rooms.length} rooms on map`}
         </span>
       </div>
-      <div className="h-[clamp(20rem,48dvh,36rem)] border-y border-hairline">
+      <div className="h-[clamp(15rem,calc(100dvh-29rem-env(safe-area-inset-bottom)),36rem)] border-y border-hairline md:h-[clamp(20rem,48dvh,36rem)]">
         <GoogleRoomMap rooms={mapped} selectedId={room.id} onSelect={setSelectedId} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 sm:p-5">
@@ -137,7 +137,7 @@ export function RoomSearchMap({ rooms }: { rooms: RoomCard[] }) {
             <button
               type="button"
               aria-label="Previous room"
-              className="grid size-10 cursor-pointer place-items-center rounded-full border border-hairline hover:bg-muted"
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-hairline hover:bg-muted"
               onClick={() => setSelectedId(mapped[(index + mapped.length - 1) % mapped.length].id)}
             >
               <RiArrowLeftSLine aria-hidden="true" className="size-5" />
@@ -148,14 +148,14 @@ export function RoomSearchMap({ rooms }: { rooms: RoomCard[] }) {
             <button
               type="button"
               aria-label="Next room"
-              className="grid size-10 cursor-pointer place-items-center rounded-full border border-hairline hover:bg-muted"
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-hairline hover:bg-muted"
               onClick={() => setSelectedId(mapped[(index + 1) % mapped.length].id)}
             >
               <RiArrowRightSLine aria-hidden="true" className="size-5" />
             </button>
           </div>
         )}
-        <Link href={`/rooms/${room.id}`} className={buttonVariants({ variant: "sun", size: "lg" })}>
+        <Link href={`/rooms/${room.id}`} className={buttonVariants({ variant: "sun", size: "lg", className: "min-h-11" })}>
           View room
         </Link>
       </div>

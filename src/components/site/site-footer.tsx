@@ -10,6 +10,7 @@ const links = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#faq", label: "FAQ" },
   { href: "/login", label: "Log in" },
+  { href: "/#download", label: "Get Android app" },
 ];
 
 export function SiteFooter() {

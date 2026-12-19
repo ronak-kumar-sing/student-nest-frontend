@@ -23,11 +23,12 @@ import { RiFilter3Line, RiListUnordered, RiMap2Line } from "@remixicon/react";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useCities } from "@/hooks/use-cities";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { cn } from "@/lib/utils";
 
 export function SearchResults() {
   const searchParams = useSearchParams();
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
-  const { status: authStatus, firebaseUser } = useAuth();
+  const { status: authStatus, firebaseUser, role } = useAuth();
 
   const mapView = searchParams.get("view") === "map";
   const filters = parseSearchParams(searchParams);
@@ -108,7 +109,10 @@ export function SearchResults() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9">
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 w-full flex-1 basis-full flex-col gap-1 sm:basis-0 lg:flex-row lg:items-baseline lg:gap-4">
+        <div className={cn(
+          "flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4",
+          role === "owner" && "basis-full sm:basis-0"
+        )}>
           <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink wrap-anywhere min-[410px]:text-title sm:text-display">
             Rooms in {currentCityName}
           </h1>
@@ -120,7 +124,10 @@ export function SearchResults() {
         <div
           role="group"
           aria-label="Results view"
-          className="mr-auto flex rounded-full border border-hairline bg-card p-1 sm:mr-0"
+          className={cn(
+            "mr-auto flex rounded-full border border-hairline bg-card p-1 sm:mr-0",
+            role !== "owner" && "hidden md:flex"
+          )}
         >
           {[
             { label: "List", icon: RiListUnordered, active: !mapView },

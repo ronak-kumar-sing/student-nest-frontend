@@ -12,6 +12,8 @@ Student Nest is a broker-free marketplace where students in Indian cities find r
 - Tailwind CSS 4
 - shadcn/ui on Base UI primitives
 - Remix Icon via @remixicon/react
+- Motion for React with reduced-motion support
+- qrcode.react for the Android download code
 - TanStack Query
 - Firebase Auth (JS SDK, email OTP via custom tokens)
 - openapi-typescript generated API types
@@ -42,6 +44,16 @@ The web app signs in with an emailed 6-digit code. With `DEV_OTP_BYPASS=true` in
 
 When the API runs with demo mode on, `/login` and the home page show "Try as a student" and "Try as an owner"; the accounts are shared and reset from time to time.
 
+### Negotiation and test checkout
+
+Use **Negotiate rent** on a room page to start a private conversation. Either side can counter, accept or decline. The owner confirms the monthly rent when approving the booking. Chat messages alone never update a booking.
+
+For test checkout, set `RAZORPAY_PUBLIC_KEY` (a Test Mode ID beginning with `rzp_test_`) and `RAZORPAY_SECRET_KEY` in the **backend** environment. Keep the secret out of web and mobile builds. Restart the API. Sign in as the student who owns an approved booking and open its test checkout. The API chooses the agreed deposit or, if none is due, one month's agreed rent. A verified test payment leaves booking status unchanged. The Android app opens `/checkout?booking=<id>` on its configured `EXPO_PUBLIC_WEB_URL` and may require a separate web sign-in.
+
+### Android download
+
+The homepage button and desktop QR code use the same public APK URL. To replace an expired or superseded preview, set `NEXT_PUBLIC_ANDROID_APK_URL` to the HTTPS download URL and rebuild the site. Use the stable artifact URL without signed storage parameters.
+
 ## Environment variables
 
 | Variable | Description | Default |
@@ -51,6 +63,7 @@ When the API runs with demo mode on, `/login` and the home page show "Try as a s
 | NEXT_PUBLIC_FIREBASE_PROJECT_ID | Firebase project ID | student-nest-dev |
 | NEXT_PUBLIC_FIREBASE_API_KEY | Firebase API key (any non-empty string for the emulator) | any-non-empty-string-for-emulator |
 | NEXT_PUBLIC_GOOGLE_MAPS_API_KEY | Browser key for the Maps JavaScript API | Empty |
+| NEXT_PUBLIC_ANDROID_APK_URL | Optional replacement for the download link | [GitHub Android preview](https://github.com/ronak-kumar-sing/student-nest-mobile/releases/download/v1.0.0-preview.20261219/Student-Nest-Android-preview.apk) |
 | NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID | JavaScript map ID for advanced markers | DEMO_MAP_ID |
 
 ### Room maps

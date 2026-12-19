@@ -17,6 +17,7 @@ import { searchRooms, type CityDto, type SearchRoomsResponse } from "@/lib/api";
 import { formatRupees, formatGenderPolicy } from "@/lib/api/format";
 import { cityName, DEFAULT_CITY, filtersToSearchParams } from "@/lib/search-params";
 import { useCities } from "@/hooks/use-cities";
+import { AppDownload } from "@/components/site/app-download";
 import { RoomPhoto } from "@/components/rooms/room-photo";
 import { SearchSuggestInput } from "@/components/rooms/search-suggest-input";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,7 @@ export function HomeHero({ initialCities, initialFeaturedRooms }: HomeHeroProps 
           onSubmit={handleSearch}
           role="search"
           aria-label="Room search"
-          className="mt-7 grid w-full max-w-md grid-cols-2 items-center gap-y-3 rounded-[26px] bg-white p-3 text-left text-midnight shadow-[0_12px_40px_#04143640] ring-5 ring-white/15 [color-scheme:light] md:mt-8 md:max-w-[min(900px,85vw)] lg:mt-10 md:grid-cols-[1fr_1.65fr_1fr_auto] md:rounded-full md:p-2.5 lg:pl-4"
+          className="motion-safe:animate-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:ease-out mt-7 grid w-full max-w-md grid-cols-2 items-center gap-y-3 rounded-[26px] bg-white p-3 text-left text-midnight shadow-[0_12px_40px_#04143640] ring-5 ring-white/15 [color-scheme:light] md:mt-8 md:max-w-[min(900px,85vw)] lg:mt-10 md:grid-cols-[1fr_1.65fr_1fr_auto] md:rounded-full md:p-2.5 lg:pl-4"
         >
           <div className="relative flex min-w-0 items-center gap-2 rounded-full px-2 py-1 focus-within:ring-2 focus-within:ring-[#214684] lg:gap-3 lg:px-5">
             <RiMapPinLine aria-hidden="true" className="size-5 shrink-0 lg:size-6" />
@@ -231,6 +232,7 @@ export function HomeHero({ initialCities, initialFeaturedRooms }: HomeHeroProps 
         </section>
 
         <RoommateBanner />
+        <AppDownload />
         <LandingExplainer />
       </div>
     </>

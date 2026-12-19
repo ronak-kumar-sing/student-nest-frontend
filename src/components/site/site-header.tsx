@@ -24,11 +24,13 @@ const studentLinks = [
   roommates,
   { href: "/saved", label: "Saved" },
   { href: "/bookings", label: "Bookings" },
+  { href: "/messages", label: "Messages" },
 ];
 const ownerLinks = [
   { href: "/owner/listings", label: "My listings" },
   { href: "/owner/requests", label: "Requests" },
   { href: "/owner/analytics", label: "Analytics" },
+  { href: "/messages", label: "Messages" },
 ];
 
 export function SiteHeader() {
@@ -154,6 +156,7 @@ export function SiteHeader() {
                 <SheetTitle>Student Nest</SheetTitle>
                 <nav aria-label="Mobile" className="flex flex-col gap-1">
                   {navLinks(true)}
+                  <Link className="px-4 py-3 font-semibold text-ballpoint" href="/#download" onClick={() => setSheetOpen(false)}>Download Android app</Link>
                 </nav>
                 <div className="flex flex-col items-start gap-5 border-t px-4 pt-5">
                   {signedIn ? (
