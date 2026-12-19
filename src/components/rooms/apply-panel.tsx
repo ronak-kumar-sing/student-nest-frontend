@@ -2,22 +2,20 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { generateIdempotencyKey } from "@/lib/api/idempotency";
 import { createBooking, type PropertyPublic } from "@/lib/api";
 import { formatRupees } from "@/lib/api/format";
 import { friendlyMessage, isApiError } from "@/lib/api/errors";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Negotiate } from "@/components/messages/negotiate";
+import { TourRequestDialog } from "./tour-request-dialog";
+import { RiCalendarScheduleLine } from "@remixicon/react";
 
 export interface ApplyPanelProps {
   property: PropertyPublic;
-}
-
-function generateIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `key-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 }
 
 export function ApplyPanel({ property }: ApplyPanelProps) {
@@ -43,6 +41,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [tourDialogOpen, setTourDialogOpen] = useState(false);
 
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
 
@@ -99,7 +98,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
   }
 
   return (
-    <div className="rounded-sm border border-hairline bg-paper p-5 sm:p-6 shadow-xs space-y-5">
+    <div className="rounded-2xl border border-hairline bg-card p-5 sm:p-6 shadow-xs space-y-5">
       {/* Rent Header */}
       <div className="border-b border-hairline pb-4">
         <span className="text-caption text-muted-ink">Monthly rent</span>
@@ -116,6 +115,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
         )}
       </div>
 
+      <div className="hidden lg:block"><Negotiate id={property.id} rent={property.rentPaise} /></div>
       {/* Success State */}
       {success ? (
         <div className="space-y-4">
@@ -145,7 +145,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
           </p>
           <Link
             href={`/login?next=/rooms/${property.id}`}
-            className="block w-full text-center py-2.5 rounded bg-ballpoint text-ballpoint-foreground font-semibold text-caption hover:opacity-95"
+            className={cn(buttonVariants({ variant: "sun" }), "h-12 w-full")}
           >
             Log in to apply
           </Link>
@@ -268,11 +268,32 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
           <Button
             type="submit"
             disabled={submitting}
-            className="w-full bg-ballpoint text-ballpoint-foreground font-semibold h-10"
+            variant="sun"
+            className="h-12 w-full"
           >
             {submitting ? "Submitting application..." : "Apply to book"}
           </Button>
+
+          <div className="pt-2 border-t border-hairline">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setTourDialogOpen(true)}
+              className="h-11 w-full gap-1.5 rounded-full border-control-border text-ink"
+            >
+              <RiCalendarScheduleLine className="size-4" aria-hidden="true" />
+              Request tour
+            </Button>
+          </div>
         </form>
+      )}
+
+      {isStudent && (
+        <TourRequestDialog
+          property={property}
+          open={tourDialogOpen}
+          onOpenChange={setTourDialogOpen}
+        />
       )}
     </div>
   );

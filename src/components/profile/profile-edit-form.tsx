@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { updateMe, type UserMe, type UpdateProfile, type Gender } from "@/lib/api";
 import { friendlyMessage } from "@/lib/api/errors";
-import { CITIES, cityName } from "@/lib/search-params";
+import { useCities } from "@/hooks/use-cities";
 import {
   profileFormFromMe,
   validateProfileForm,
@@ -44,12 +44,7 @@ export function ProfileEditForm({
   const diff = changedFields(initialValues, values);
   const hasChanges = Object.keys(diff).length > 0;
 
-  const baseCitySlugs = new Set(CITIES.map((c) => c.slug.toLowerCase()));
-  const extraCity =
-    me.city && !baseCitySlugs.has(me.city.toLowerCase())
-      ? [{ slug: me.city.toLowerCase(), name: cityName(me.city) }]
-      : [];
-  const cityOptions = [...CITIES, ...extraCity];
+  const { cities: cityOptions } = useCities(values.city || me.city);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +93,9 @@ export function ProfileEditForm({
         </Label>
         <Input
           id="profile-edit-name"
+          name="displayName"
           type="text"
+          autoComplete="name"
           value={values.displayName}
           onChange={(e) => {
             setValues((prev) => ({ ...prev, displayName: e.target.value }));
@@ -201,7 +198,9 @@ export function ProfileEditForm({
           </Label>
           <Input
             id="profile-edit-college"
+            name="college"
             type="text"
+            autoComplete="organization"
             value={values.college}
             onChange={(e) => {
               setValues((prev) => ({ ...prev, college: e.target.value }));

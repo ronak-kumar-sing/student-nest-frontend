@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDemoConfig, type DemoPersona } from "@/lib/api/demo";
 import { signInAsDemo } from "@/lib/auth/demo-sign-in";
@@ -11,17 +11,23 @@ import { RiErrorWarningLine } from "@remixicon/react";
 
 export function DemoSignIn({
   variant,
+  nextPath,
   onStart,
   onFailed,
 }: {
   variant: "login" | "hero";
+  nextPath?: string | null;
   onStart?: () => void;
   onFailed?: () => void;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [activePersona, setActivePersona] = useState<DemoPersona | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const resolvedNext =
+    nextPath !== undefined ? nextPath : searchParams?.get("next");
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["auth", "demo"],
@@ -46,7 +52,7 @@ export function DemoSignIn({
     setActivePersona(persona);
     onStart?.();
     try {
-      const { destination } = await signInAsDemo(persona);
+      const { destination } = await signInAsDemo(persona, resolvedNext);
       await queryClient.invalidateQueries({ queryKey: ["users", "me"] });
       router.replace(destination);
     } catch (err: unknown) {
@@ -124,7 +130,7 @@ export function DemoSignIn({
   }
 
   return (
-    <div className="space-y-2.5" aria-busy={activePersona !== null}>
+    <div className="mt-6 space-y-2.5" aria-busy={activePersona !== null}>
       <p className="text-caption font-medium text-ink">
         Just looking around? Use a demo account.
       </p>

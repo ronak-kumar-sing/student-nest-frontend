@@ -12,6 +12,7 @@ import { StatusChip } from "@/components/handbill/status-chip";
 import { Button } from "@/components/ui/button";
 import { ProfileEditForm } from "./profile-edit-form";
 import { BecomeOwnerDialog } from "./become-owner-dialog";
+import { OwnerKycSection } from "./owner-kyc-section";
 
 export function ProfileView() {
   const router = useRouter();
@@ -88,6 +89,7 @@ export function ProfileView() {
             Edit details
           </h2>
           <ProfileEditForm
+            key={me.updatedAt ?? me.id}
             me={me}
             onCancel={() => setIsEditing(false)}
             onSaved={() => setIsEditing(false)}
@@ -194,41 +196,19 @@ export function ProfileView() {
             <div>
               <p className="text-body font-medium text-ink">Phone</p>
               <p className="text-caption text-muted-ink">
-                Direct contact with property owners.
+                Direct contact with property owners and booking/tour eligibility.
               </p>
             </div>
-            <div>
+            <div className="flex items-center gap-2">
               {me.phoneVerified ? (
                 <StatusChip status="approved" label="Verified" />
               ) : (
-                <span className="text-caption text-muted-ink">
-                  Not verified. Phone verification is coming soon.
-                </span>
+                <StatusChip status="pending" tone="marigold" label="Not verified" />
               )}
             </div>
           </div>
 
-          {me.role === "owner" && (
-            <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <p className="text-body font-medium text-ink">Owner KYC</p>
-                <p className="text-caption text-muted-ink">
-                  Identity proof and property verification.
-                </p>
-              </div>
-              <div>
-                {me.kycStatus === "approved" ? (
-                  <StatusChip status="approved" label="Approved" />
-                ) : me.kycStatus === "pending" ? (
-                  <StatusChip status="pending" label="In review" />
-                ) : me.kycStatus === "rejected" ? (
-                  <StatusChip status="rejected" label="Rejected" />
-                ) : (
-                  <span className="text-caption text-muted-ink">Not started</span>
-                )}
-              </div>
-            </div>
-          )}
+          {me.role === "owner" && <OwnerKycSection me={me} variant="profile-row" />}
         </div>
       </section>
 

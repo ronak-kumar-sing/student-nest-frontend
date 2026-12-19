@@ -19,6 +19,7 @@ import {
   wizardValuesFromProfile,
 } from "@/lib/roommates/wizard";
 import { roommateErrorMessage } from "@/lib/roommates/errors";
+import { RoommateBanner } from "@/components/home/roommate-banner";
 import { RoommateIntro } from "./roommate-intro";
 import { RoommateWizard } from "./roommate-wizard";
 import { MatchCard } from "./match-card";
@@ -138,28 +139,7 @@ export function RoommatesPage() {
 
   // 2. Signed out or needs signup -> Guest explainer
   if (status === "signed-out" || needsSignup) {
-    return (
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <h1 className="font-heading text-title sm:text-display font-semibold text-ink">
-            Find a roommate
-          </h1>
-          <p className="text-body text-ink max-w-2xl leading-relaxed">
-            Roommate matching pairs you with students in your city who have a
-            similar budget, move-in date and habits. You need a student account
-            to create a roommate profile and see matches.
-          </p>
-        </div>
-        <div>
-          <Link
-            href="/login?next=%2Froommates"
-            className={buttonVariants({ variant: "default" })}
-          >
-            Log in to find a roommate
-          </Link>
-        </div>
-      </div>
-    );
+    return <RoommateBanner guestPage />;
   }
 
   // 3. Role not student
@@ -202,7 +182,7 @@ export function RoommatesPage() {
   if (profileError) {
     if (isApiError(profileError) && profileError.status === 404) {
       return (
-        <RoommateIntro>
+        <RoommateIntro showRequestsLink={true}>
           <RoommateWizard
             mode="create"
             initial={emptyWizardValues({
@@ -239,13 +219,21 @@ export function RoommatesPage() {
   if (isEditing) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="font-heading text-title font-semibold text-ink">
-            Edit roommate profile
-          </h1>
-          <p className="text-body text-muted-ink mt-0.5">
-            Update your budget, preferred localities, or living habits.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-title font-semibold text-ink">
+              Edit roommate profile
+            </h1>
+            <p className="text-body text-muted-ink mt-0.5">
+              Update your budget, preferred localities, or living habits.
+            </p>
+          </div>
+          <Link
+            href="/roommates/requests"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Roommate requests
+          </Link>
         </div>
         <RoommateWizard
           mode="edit"

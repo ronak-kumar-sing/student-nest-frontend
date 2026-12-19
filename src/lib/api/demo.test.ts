@@ -2,6 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { createApiClient } from "./client";
 import { ApiError } from "./errors";
 import { createDemoApi } from "./demo";
+import { demoDestination } from "@/lib/auth/demo-sign-in";
+
+vi.mock("@/lib/firebase", () => ({
+  getFirebaseAuth: vi.fn(),
+}));
 
 describe("demo api", () => {
   it("getDemoConfig calls GET /auth/demo with no Authorization header and returns parsed body", async () => {
@@ -109,5 +114,18 @@ describe("demo api", () => {
       expect(err.message).toBe("Demo mode is disabled");
       expect(err.requestId).toBe("r1");
     }
+  });
+
+  it("demoDestination honors safe ?next= paths and falls back by role", () => {
+    expect(demoDestination("student", "/rooms/seed_demo_prop_05")).toBe(
+      "/rooms/seed_demo_prop_05"
+    );
+    expect(demoDestination("owner", "/owner/analytics")).toBe(
+      "/owner/analytics"
+    );
+    expect(demoDestination("student", null)).toBe("/rooms");
+    expect(demoDestination("owner", null)).toBe("/owner/listings");
+    expect(demoDestination("student", "https://evil.com")).toBe("/rooms");
+    expect(demoDestination("owner", "//evil.com")).toBe("/owner/listings");
   });
 });

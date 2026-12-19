@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RoommatesRoute() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+    <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
       <Suspense fallback={<LoadingState message="Loading roommates..." />}>
         <RoommatesPage />
       </Suspense>

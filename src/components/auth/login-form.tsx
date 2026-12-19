@@ -19,7 +19,9 @@ export function LoginForm() {
 
   const nextParam = searchParams.get("next");
   const defaultRedirect = role === "owner" ? "/owner/listings" : "/rooms";
-  const targetRedirect = nextParam ? safeNextPath(nextParam) : defaultRedirect;
+  const targetRedirect = nextParam
+    ? safeNextPath(nextParam, defaultRedirect)
+    : defaultRedirect;
 
   // Step 1: Email, Step 2: Code, Step 3: Signup Profile
   const [step, setStep] = useState<1 | 2 | 3>(needsSignup ? 3 : 1);
@@ -114,11 +116,11 @@ export function LoginForm() {
         displayName: trimmedName,
       });
       await refreshMe();
+      const defaultDest =
+        selectedRole === "owner" ? "/owner/listings" : "/rooms";
       const finalDest = nextParam
-        ? safeNextPath(nextParam)
-        : selectedRole === "owner"
-          ? "/owner/listings"
-          : "/rooms";
+        ? safeNextPath(nextParam, defaultDest)
+        : defaultDest;
       router.replace(finalDest);
     } catch (err) {
       setError(friendlyMessage(err));
@@ -133,15 +135,15 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-md mx-auto">
-      <div className="bg-paper border border-border rounded-lg p-6 sm:p-8 shadow-sm">
+      <div className="bg-card border border-hairline rounded-3xl p-6 sm:p-9 shadow-lg shadow-midnight/10">
         {effectiveStep === 1 && (
           <>
           <form onSubmit={handleSendCode} className="space-y-6">
             <div>
-              <h1 className="font-heading text-title font-semibold text-ink">
+              <h1 className="font-heading text-[32px] leading-tight font-semibold text-ink">
                 Sign in to Student Nest
               </h1>
-              <p className="mt-1 text-body text-muted-ink">
+              <p className="mt-2 text-body text-muted-ink">
                 We will send you a 6-digit code. No passwords to remember.
               </p>
             </div>
@@ -170,7 +172,7 @@ export function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isLoading}
-                  className="pl-9 bg-paper border-[var(--control-border)]"
+                  className="pl-9 h-12 bg-card border-[var(--control-border)]"
                   autoFocus
                 />
                 <RiMailLine className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-ink pointer-events-none" />
@@ -180,7 +182,8 @@ export function LoginForm() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-ballpoint hover:bg-ballpoint/90 text-[var(--ballpoint-foreground)] font-medium h-10"
+              variant="sun"
+              className="h-12 w-full font-bold"
             >
               {isLoading ? "Sending code..." : "Send code"}
             </Button>
@@ -195,6 +198,7 @@ export function LoginForm() {
           </form>
           <DemoSignIn
             variant="login"
+            nextPath={nextParam}
             onStart={() => setDemoActive(true)}
             onFailed={() => setDemoActive(false)}
           />
@@ -204,10 +208,10 @@ export function LoginForm() {
         {effectiveStep === 2 && (
           <form onSubmit={handleVerifyCode} className="space-y-6">
             <div>
-              <h1 className="font-heading text-title font-semibold text-ink">
+              <h1 className="font-heading text-[32px] leading-tight font-semibold text-ink">
                 Check your email
               </h1>
-              <p className="mt-1 text-body text-muted-ink">
+              <p className="mt-2 text-body text-muted-ink">
                 {infoMessage || `We sent a 6-digit verification code to ${email}.`}
               </p>
             </div>
@@ -238,7 +242,7 @@ export function LoginForm() {
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                   disabled={isLoading}
-                  className="pl-9 text-lead bg-paper border-[var(--control-border)]"
+                  className="pl-9 h-12 text-lead bg-card border-[var(--control-border)]"
                   autoFocus
                 />
                 <RiLockPasswordLine className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-ink pointer-events-none" />
@@ -248,7 +252,8 @@ export function LoginForm() {
             <Button
               type="submit"
               disabled={isLoading || code.length !== 6}
-              className="w-full bg-ballpoint hover:bg-ballpoint/90 text-[var(--ballpoint-foreground)] font-medium h-10"
+              variant="sun"
+              className="h-12 w-full font-bold"
             >
               {isLoading ? "Verifying..." : "Verify and continue"}
             </Button>
@@ -286,10 +291,10 @@ export function LoginForm() {
         {effectiveStep === 3 && (
           <form onSubmit={handleCompleteSignup} className="space-y-6">
             <div>
-              <h1 className="font-heading text-title font-semibold text-ink">
+              <h1 className="font-heading text-[32px] leading-tight font-semibold text-ink">
                 Create your account
               </h1>
-              <p className="mt-1 text-body text-muted-ink">
+              <p className="mt-2 text-body text-muted-ink">
                 Just two quick details to complete your profile.
               </p>
             </div>
@@ -318,7 +323,7 @@ export function LoginForm() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   disabled={isLoading}
-                  className="pl-9 bg-paper border-[var(--control-border)]"
+                  className="pl-9 h-12 bg-card border-[var(--control-border)]"
                   autoFocus
                 />
                 <RiUserLine className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-ink pointer-events-none" />
@@ -401,7 +406,8 @@ export function LoginForm() {
             <Button
               type="submit"
               disabled={isLoading || !agreedTerms || displayName.trim().length < 2}
-              className="w-full bg-ballpoint hover:bg-ballpoint/90 text-[var(--ballpoint-foreground)] font-medium h-10"
+              variant="sun"
+              className="h-12 w-full font-bold"
             >
               {isLoading ? "Creating account..." : "Create account"}
             </Button>

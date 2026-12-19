@@ -1,23 +1,28 @@
-import type { Metadata } from "next";
-import { Bricolage_Grotesque, Atkinson_Hyperlegible_Next } from "next/font/google";
+import { Suspense } from "react";
+import { MobileNav } from "@/components/site/mobile-nav";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import { cn } from "@/lib/utils";
 
-const bricolageGrotesque = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const atkinsonHyperlegibleNext = Atkinson_Hyperlegible_Next({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
-  // Next has no metric overrides for this family yet; skip the generated fallback.
-  adjustFontFallback: false,
 });
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-editorial",
+  axes: ["opsz"],
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -39,8 +44,8 @@ export default function RootLayout({
       className={cn(
         "h-full",
         "antialiased",
-        bricolageGrotesque.variable,
-        atkinsonHyperlegibleNext.variable
+        dmSans.variable,
+        newsreader.variable
       )}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground font-sans">
@@ -56,6 +61,7 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
+          <Suspense fallback={null}><MobileNav /></Suspense>
         </Providers>
       </body>
     </html>

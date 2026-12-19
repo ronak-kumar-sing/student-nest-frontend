@@ -20,9 +20,10 @@ export function Handbill({
   ...props
 }: HandbillProps) {
   const toneClasses = {
-    marigold: "bg-marigold text-ink",
-    pink: "bg-pink-slip text-ink",
-    mint: "bg-mint-slip text-ink",
+    marigold:
+      "bg-marigold text-[var(--marigold-ink)] border-[var(--marigold-border)]",
+    pink: "bg-pink-slip text-[var(--pink-slip-ink)] border-[var(--pink-slip-border)]",
+    mint: "bg-mint-slip text-[var(--mint-slip-ink)] border-[var(--mint-slip-border)]",
   };
 
   const dynamicStyle: React.CSSProperties = {
@@ -34,7 +35,7 @@ export function Handbill({
   return (
     <div
       className={cn(
-        "handbill relative rounded-sm p-5 border border-hairline/60 shadow-sm",
+        "handbill relative rounded-sm p-5 border shadow-sm",
         toneClasses[tone],
         pinned && "handbill-pinned",
         className

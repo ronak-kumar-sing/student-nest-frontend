@@ -1,16 +1,15 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { RiHeartLine, RiHeartFill, RiStarFill } from "@remixicon/react";
+import { RiHeartLine, RiHeartFill, RiMapPinLine, RiStarFill } from "@remixicon/react";
 import { RoomPhoto } from "./room-photo";
-import { TearOffStrip } from "@/components/handbill/tear-off-strip";
 import { formatRupees, formatRoomType, formatGenderPolicy, formatDate } from "@/lib/api/format";
 import { cityName } from "@/lib/search-params";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { addFavorite, removeFavorite, type RoomCard } from "@/lib/api";
+import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
+import { type RoomCard } from "@/lib/api";
 import { toast } from "sonner";
 
 export interface RoomRowProps {
@@ -20,19 +19,20 @@ export interface RoomRowProps {
 }
 
 export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowProps) {
+  const headingId = React.useId();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { status, role } = useAuth();
-  const [override, setOverride] = React.useState<boolean | null>(null);
-  const saved = override ?? room.isFavorite ?? isFavorite;
-  const [saving, setSaving] = React.useState(false);
-  const queryClient = useQueryClient();
+  const favoriteMutation = useFavoriteMutation({ onFavoriteChange });
 
-  const handleToggleFavorite = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const isMutatingThisRoom =
+    favoriteMutation.isPending && favoriteMutation.variables?.propertyId === room.id;
+  const saved = isMutatingThisRoom
+    ? favoriteMutation.variables.nextSaved
+    : (room.isFavorite ?? isFavorite);
 
+  const handleToggleFavorite = () => {
     if (status !== "signed-in") {
       const search = searchParams?.toString();
       const currentUrl = pathname + (search ? `?${search}` : "");
@@ -45,124 +45,94 @@ export function RoomRow({ room, isFavorite = false, onFavoriteChange }: RoomRowP
       return;
     }
 
-    const nextSaved = !saved;
-    setOverride(nextSaved);
-    setSaving(true);
-    onFavoriteChange?.(room.id, nextSaved);
-
-    try {
-      if (nextSaved) {
-        await addFavorite(room.id);
-      } else {
-        await removeFavorite(room.id);
-      }
-      // Keep the other views (results, detail, saved list) in step with this change.
-      void queryClient.invalidateQueries({ queryKey: ["favorites"] });
-      void queryClient.invalidateQueries({ queryKey: ["rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["property", room.id] });
-    } catch {
-      setOverride(!nextSaved);
-      onFavoriteChange?.(room.id, !nextSaved);
-      toast.error("Could not update saved rooms. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    favoriteMutation.mutate({
+      propertyId: room.id,
+      nextSaved: !saved,
+    });
   };
 
   const tenancyLabel = room.tenancyType === "per_bed" ? "Per bed" : "Whole unit";
 
   return (
-    <li className="group relative flex flex-col sm:flex-row items-stretch rounded-sm border border-hairline bg-paper">
-      {/* Photo */}
-      <Link
-        href={`/rooms/${room.id}`}
-        className="relative aspect-4/3 w-full shrink-0 overflow-hidden sm:w-48 sm:h-auto md:w-60 bg-paper border-b sm:border-b-0 sm:border-r border-hairline"
-      >
-        <RoomPhoto src={room.coverImageUrl} alt={room.title} fill />
-      </Link>
-
-      {/* Main Details */}
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <Link
-                href={`/rooms/${room.id}`}
-                className="font-heading text-lead font-semibold text-ink hover:text-ballpoint focus-visible:outline-2 focus-visible:outline-ballpoint"
-              >
-                {room.title}
-              </Link>
-              <p className="text-caption text-muted-ink mt-0.5">
-                {room.locality}, {cityName(room.citySlug)}
-              </p>
-            </div>
-
-            {/* Save Toggle */}
-            <button
-              type="button"
-              onClick={handleToggleFavorite}
-              disabled={saving}
-              aria-pressed={saved}
-              aria-label={saved ? "Remove from saved" : "Save room"}
-              className="p-1.5 text-muted-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
-            >
-              {saved ? (
-                <RiHeartFill className="size-5 text-[#C5221F]" />
-              ) : (
-                <RiHeartLine className="size-5" />
-              )}
-            </button>
-          </div>
-
-          {/* Rent and Deposit */}
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-heading text-title font-bold text-ink">
-              {formatRupees(room.rentPaise)}
-            </span>
-            <span className="text-caption text-muted-ink">/month</span>
-            {room.depositPaise !== undefined && room.depositPaise > 0 && (
-              <span className="text-caption text-muted-ink ml-2">
-                Deposit {formatRupees(room.depositPaise)}
-              </span>
-            )}
-          </div>
-
-          {/* Facts list */}
-          <ul className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-ink">
-            <li className="font-medium text-ink">{formatRoomType(room.roomType)}</li>
-            <li className="h-3 w-px bg-hairline" aria-hidden="true" />
-            <li>{formatGenderPolicy(room.genderPolicy)}</li>
-            <li className="h-3 w-px bg-hairline" aria-hidden="true" />
-            <li>{tenancyLabel}</li>
-            {room.availableFrom && (
-              <>
-                <li className="h-3 w-px bg-hairline" aria-hidden="true" />
-                <li>Available from {formatDate(room.availableFrom)}</li>
-              </>
-            )}
-            {room.ratingCount > 0 && (
-              <>
-                <li className="h-3 w-px bg-hairline" aria-hidden="true" />
-                <li className="flex items-center gap-1 font-medium text-ink">
-                  <RiStarFill className="size-3.5 text-marigold" />
-                  <span>{room.ratingAvg.toFixed(1)}</span>
-                  <span className="text-muted-ink">({room.ratingCount})</span>
-                </li>
-              </>
-            )}
-          </ul>
-        </div>
+    <li className="relative flex flex-col gap-4 rounded-2xl border border-hairline bg-card p-2.5 sm:flex-row sm:gap-5">
+      <div className="relative aspect-video shrink-0 overflow-hidden rounded-xl bg-paper sm:aspect-auto sm:w-[34%]">
+        <RoomPhoto
+          src={room.coverImageUrl}
+          alt={room.title}
+          roomType={room.roomType}
+          className="isolate"
+          fill
+        />
+        <button
+          type="button"
+          onClick={handleToggleFavorite}
+          disabled={isMutatingThisRoom}
+          aria-pressed={saved}
+          aria-describedby={headingId}
+          aria-label={saved ? "Remove from saved" : "Save room"}
+          className="absolute right-2.5 top-2.5 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-card text-ink shadow-sm hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {saved ? (
+            <RiHeartFill className="size-5 text-destructive" aria-hidden="true" />
+          ) : (
+            <RiHeartLine className="size-5" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      {/* Right Edge: Vertical Tear-off strip tab in slip colour */}
-      <div className="shrink-0 bg-marigold flex items-center justify-center border-t sm:border-t-0 sm:border-l border-hairline">
-        <TearOffStrip
-          label="Contact owner"
-          href={`/rooms/${room.id}`}
-          count={1}
-          orientation="vertical"
-          className="w-full sm:w-auto h-full"
-        />
+      <div className="flex min-w-0 flex-1 flex-col gap-3 px-1.5 pb-2 sm:py-3 sm:pl-0 sm:pr-3">
+        <div>
+          <h2
+            id={headingId}
+            className="font-heading text-lead font-semibold leading-tight tracking-tight text-ink wrap-anywhere"
+          >
+            {room.title}
+          </h2>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-ink">
+            <p className="flex min-w-0 items-center gap-1 wrap-anywhere">
+              <RiMapPinLine className="size-4 shrink-0" aria-hidden="true" />
+              {room.locality}, {cityName(room.citySlug)}
+            </p>
+            {room.ratingCount > 0 && (
+              <p className="flex items-center gap-1 font-medium text-ink">
+                <RiStarFill className="size-4 text-star-amber" aria-hidden="true" />
+                {room.ratingAvg.toFixed(1)}
+                <span className="text-muted-ink">({room.ratingCount})</span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-1 text-caption text-muted-ink">
+          <ul className="flex flex-wrap items-center gap-y-1 divide-x divide-hairline font-medium text-ink">
+            <li className="pr-3">{formatRoomType(room.roomType)}</li>
+            <li className="px-3">{tenancyLabel}</li>
+            <li className="pl-3">{formatGenderPolicy(room.genderPolicy)}</li>
+          </ul>
+          {room.availableFrom && <p>Available from {formatDate(room.availableFrom)}</p>}
+        </div>
+
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
+          <div className="text-caption text-muted-ink">
+            <p>
+              <span className="font-heading text-2xl font-bold tracking-tight text-ink">
+                {formatRupees(room.rentPaise)}
+              </span>{" "}
+              /month
+            </p>
+            {room.depositPaise !== undefined && room.depositPaise > 0 && (
+              <p>Deposit {formatRupees(room.depositPaise)}</p>
+            )}
+          </div>
+          {/* Stretch the detail link over the row, below the separate save control. */}
+          <Link
+            href={`/rooms/${room.id}`}
+            aria-label={`View room, ${room.title}`}
+            className="inline-flex min-h-11 items-center rounded-full bg-sun px-4 text-sm font-semibold text-midnight after:absolute after:inset-0 after:rounded-2xl hover:bg-sun/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ballpoint sm:px-5"
+          >
+            View room
+          </Link>
+        </div>
       </div>
     </li>
   );

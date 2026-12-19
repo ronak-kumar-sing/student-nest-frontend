@@ -2,23 +2,23 @@
 
 import React from "react";
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
-import { getFavorites, removeFavorite } from "@/lib/api";
+import { getFavorites } from "@/lib/api";
 import { formatRupees, formatDate } from "@/lib/api/format";
 import { cityName } from "@/lib/search-params";
+import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
 import { RoomPhoto } from "@/components/rooms/room-photo";
 import { StatusChip } from "@/components/handbill/status-chip";
 import { LoadingState } from "@/components/states/loading-state";
 import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { RiDeleteBinLine, RiArrowRightLine } from "@remixicon/react";
 
 export function SavedRoomsList() {
   const { ready, wrongRole } = useRequireAuth("student");
-  const queryClient = useQueryClient();
 
   const {
     data,
@@ -39,15 +39,7 @@ export function SavedRoomsList() {
     enabled: ready && !wrongRole,
   });
 
-  const removeMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await removeFavorite(id);
-      return id;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["favorites"] });
-    },
-  });
+  const favoriteMutation = useFavoriteMutation();
 
   if (!ready || isLoading) {
     return <LoadingState message="Loading your saved rooms..." />;
@@ -106,7 +98,7 @@ export function SavedRoomsList() {
     <div className="space-y-6">
       <div className="flex items-baseline justify-between border-b border-border pb-4">
         <div>
-          <h1 className="font-heading text-title font-semibold text-ink">Saved rooms</h1>
+          <h1 className="font-heading text-title font-semibold text-ink sm:text-display">Saved rooms</h1>
           <p className="text-body text-muted-ink mt-0.5">
             {items.length} {items.length === 1 ? "room" : "rooms"} saved for later review
           </p>
@@ -116,20 +108,22 @@ export function SavedRoomsList() {
       <div className="space-y-4">
         {items.map((room) => {
           const isPendingRemoval =
-            removeMutation.isPending && removeMutation.variables === room.id;
+            favoriteMutation.isPending &&
+            favoriteMutation.variables?.propertyId === room.id;
 
           return (
             <div
               key={room.id}
-              className={`bg-paper border border-border rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition-opacity ${
+              className={`bg-card border border-hairline rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition-opacity ${
                 isPendingRemoval ? "opacity-50 pointer-events-none" : ""
               }`}
             >
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full min-w-0">
-                <div className="relative w-full sm:w-36 h-28 sm:h-24 rounded overflow-hidden shrink-0">
+                <div className="relative w-full sm:w-44 aspect-video sm:h-32 rounded-xl overflow-hidden shrink-0">
                   <RoomPhoto
                     src={room.coverImageUrl}
                     alt={room.title}
+                    roomType={room.roomType}
                     fill
                     className="object-cover"
                   />
@@ -139,7 +133,7 @@ export function SavedRoomsList() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Link
                       href={`/rooms/${room.id}`}
-                      className="font-heading text-lead font-semibold text-ink hover:text-ballpoint hover:underline truncate"
+                      className="font-heading text-lead font-semibold text-ink hover:text-ballpoint hover:underline wrap-anywhere"
                     >
                       {room.title}
                     </Link>
@@ -169,9 +163,14 @@ export function SavedRoomsList() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => removeMutation.mutate(room.id)}
+                  onClick={() =>
+                    favoriteMutation.mutate({
+                      propertyId: room.id,
+                      nextSaved: false,
+                    })
+                  }
                   disabled={isPendingRemoval}
-                  className="text-muted-ink hover:text-destructive hover:border-destructive/40 text-caption gap-1.5"
+                  className="h-11 rounded-full text-muted-ink hover:text-destructive hover:border-destructive/40 text-caption gap-1.5"
                   aria-label={`Remove ${room.title} from saved`}
                 >
                   <RiDeleteBinLine className="size-4" />
@@ -180,10 +179,7 @@ export function SavedRoomsList() {
 
                 <Link
                   href={`/rooms/${room.id}`}
-                  className={cn(
-                    buttonVariants({ size: "sm" }),
-                    "bg-ballpoint text-[var(--ballpoint-foreground)] hover:bg-ballpoint/90 text-caption"
-                  )}
+                  className={cn(buttonVariants({ variant: "sun" }), "h-11 px-5")}
                 >
                   View room
                 </Link>

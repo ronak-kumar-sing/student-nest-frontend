@@ -42,7 +42,7 @@ export function TearOffStrip({
                 href={href}
                 className={cn(
                   tabClass,
-                  "font-medium text-ink underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  "font-medium text-inherit underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                 )}
               >
                 {label}
@@ -56,7 +56,7 @@ export function TearOffStrip({
               onClick={onClick}
               className={cn(
                 tabClass,
-                "font-medium text-ink underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                "font-medium text-inherit underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               )}
             >
               {label}

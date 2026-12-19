@@ -73,7 +73,10 @@ export function formatMatchScore(score: number): string {
 }
 
 export function localityLabel(slug: string): string {
-  const words = slug.trim().replace(/[-_]+/g, " ");
-  if (!words) return "";
-  return words.charAt(0).toUpperCase() + words.slice(1).toLowerCase();
+  const cleaned = slug.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ");
+  if (!cleaned) return "";
+  return cleaned
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
 }

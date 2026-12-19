@@ -9,21 +9,23 @@ export default function NotFound() {
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
         <Handbill tone="marigold" tilt={-1}>
-          <div className="space-y-4 text-center">
-            <span className="font-heading text-display font-bold text-ink">404</span>
-            <h1 className="font-heading text-title font-semibold text-ink">
+          <div className="space-y-4 text-center text-inherit">
+            <span className="font-heading text-display font-bold text-inherit">
+              404
+            </span>
+            <h1 className="font-heading text-title font-semibold text-inherit">
               Page not found
             </h1>
-            <p className="text-body text-ink">
-              The link you followed may be broken or the room listing may have been
-              removed by its owner.
+            <p className="text-body text-inherit opacity-95">
+              The link you followed may be broken or the room listing may have
+              been removed by its owner.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/"
                 className={cn(
                   buttonVariants({ variant: "outline" }),
-                  "w-full sm:w-auto border-ink/40 text-ink bg-transparent hover:bg-ink/10 inline-flex items-center gap-1.5"
+                  "w-full sm:w-auto border-current/45 text-inherit bg-transparent hover:bg-current/10 inline-flex items-center gap-1.5"
                 )}
               >
                 <RiHomeLine className="size-4" />
