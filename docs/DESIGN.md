@@ -1,3 +1,23 @@
+# Student Nest web design
+
+The website opens on an illustrated walk home from campus. The sky gives the search form a quiet backdrop. The design takes cues from the centered navigation and visual browsing on [GetLayers](https://www.getlayers.ai/) and the residential setting of [Kaleta](https://www.getlayers.ai/layer/kaleta). Student Nest uses its own [illustrations](ARTWORK.md) and layouts.
+
+## Current design
+
+- Use Newsreader for the campus and roommate headlines. DM Sans carries navigation, forms, listing data and section headings.
+- Navy `#101B35` and gold `#FFCA52` mark the main actions. The light canvas uses `#FAFAF8` with white cards. In dark mode the canvas and cards use `#0D162A` and `#15213A`. See [globals.css](../src/app/globals.css) for the full palette.
+- On phones, the search form groups city and maximum rent, with a full-width college or locality field. On desktop, all fields sit in a single row. Search filters persist in the results URL.
+- The city directory reads counts from the API. The homepage shows the latest rooms for the chosen city. Only Indore uses the initial server-rendered results.
+- Listing photos come from owners. Missing photos and the seed script’s solid colour images get a labeled illustration. The detail page keeps the exact address private until access is granted.
+- Navigation follows the signed-in role. On small screens the menu and room filters open in separate sheets. Keyboard focus, reduced motion and system dark mode apply across the site.
+
+## Earlier design record
+
+The original handbill design is retained below for context. Its homepage layout, typography, colour values and motion rules describe the previous version. Some account and status components still use its paper and ink tokens.
+
+<details>
+<summary>Original handbill design</summary>
+
 # Design record: Handbill
 
 ## Concept
@@ -92,7 +112,10 @@ Results display as a vertical list rather than an identical grid of cards. Each 
 
 Search filters sit in a dedicated desktop sidebar and open inside a slide-out sheet on mobile devices. All filter states synchronize bidirectionally with URL query parameters.
 
+The list opens by default. The Map switch adds `view=map` to the URL and shows monthly rents at the approximate public coordinates of the loaded results. Selecting a pin highlights it in marigold and updates the preview below the map. Previous and next buttons reach rooms whose pins overlap. Both views share the same filters and pagination.
+
 ### Room detail (/rooms/[id])
+- View on map switches the gallery to a Google map. A shaded 400 m circle indicates the approximate area until the API grants access to the exact location.
 - Responsive photo gallery showcasing exterior and interior shots; missing or failed photos render an editorial architectural blueprint grid with the room-type badge instead of an empty box.
 - Location privacy notice banner explaining that exact street address and pin coordinates unlock automatically after booking approval or confirmed tour (with unlocked details shown once `addressRevealed` is true).
 - Prominent rent display block.
@@ -157,11 +180,3 @@ Every data-driven view provides three distinct states:
 1. Loading state: skeleton placeholders preserving layout stability without layout shifts.
 2. Empty state: clear, non-punitive messaging offering a relevant forward action.
 3. Error state: human-readable explanation of the issue with an explicit "Try again" retry action.
-
-## Rejected alternative: Campus map
-An earlier design concept explored a map-first layout ("Campus map") featuring deep teal and signal yellow accents, where listings were plotted and ranked primarily by walking distance to a selected college campus.
-
-This approach was rejected for three key reasons:
-1. Dependency on external map tile providers and API keys creates unnecessary runtime fragility and licensing friction.
-2. Students scan rentals price-first and amenity-first; an expansive interactive map pushes crucial rental facts below the fold.
-3. Map-heavy rental interfaces look identical to conventional travel and booking portals, diluting the authentic, broker-free character of the handbill concept.

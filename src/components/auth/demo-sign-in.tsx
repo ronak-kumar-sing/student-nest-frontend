@@ -130,7 +130,7 @@ export function DemoSignIn({
   }
 
   return (
-    <div className="space-y-2.5" aria-busy={activePersona !== null}>
+    <div className="mt-6 space-y-2.5" aria-busy={activePersona !== null}>
       <p className="text-caption font-medium text-ink">
         Just looking around? Use a demo account.
       </p>

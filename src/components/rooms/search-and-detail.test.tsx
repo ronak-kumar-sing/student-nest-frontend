@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FiltersForm } from "./filters-form";
 import { RoomDetail } from "./room-detail";
-import { RoomPhoto } from "./room-photo";
+import { isSeedSwatch, RoomPhoto } from "./room-photo";
 import type { PropertyPublic, SearchFacets } from "@/lib/api";
 
 const {
@@ -234,6 +234,22 @@ describe("Dynamic cities, suggest autocomplete, facets, privacy banner & RoomPho
     expect(screen.getByRole("button", { name: /Request tour/i })).toBeInTheDocument();
     expect(await screen.findByText("Quiet and walkable")).toBeInTheDocument();
     expect(screen.getByText("Rohan S.")).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "View on map" }));
+    expect(screen.getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute(
+      "href",
+      "https://www.google.com/maps/search/?api=1&query=22.69%2C75.86"
+    );
+    await user.click(screen.getByRole("button", { name: "Show photos" }));
+    expect(screen.queryByText("Open in Google Maps")).not.toBeInTheDocument();
+  });
+
+  it("identifies seeded swatches without hiding owner photos", () => {
+    expect(isSeedSwatch("https://storage.example/properties/seed_prop_12/images/3.jpg")).toBe(true);
+    expect(isSeedSwatch("http://localhost:9199/o/properties%2Fseed_demo_prop_02%2Fimages%2F1.jpg?alt=media")).toBe(true);
+    expect(isSeedSwatch("https://storage.example/properties/owner-id/images/1.jpg")).toBe(false);
+    expect(isSeedSwatch("https://storage.example/properties/seed_prop_12/images/entry.jpg")).toBe(false);
   });
 
   it("renders architectural room-type placeholder badge when RoomPhoto src is empty", () => {

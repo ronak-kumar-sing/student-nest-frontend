@@ -23,7 +23,7 @@ async function fetchJsonWithTimeout<T>(url: string): Promise<T | undefined> {
 }
 
 /**
- * Fetches initial public landing cities & featured Indore handbills on the server
+ * Fetches initial public landing cities & featured Indore rooms on the server
  * for Next.js ISR caching (revalidated every 5 minutes), so cold Render spin-downs
  * never block initial landing page rendering.
  */

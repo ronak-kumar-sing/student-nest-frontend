@@ -1,7 +1,7 @@
-import React from "react";
 import Link from "next/link";
+import { Wordmark } from "./wordmark";
 
-const FOOTER_LINKS = [
+const links = [
   { href: "/rooms", label: "Browse rooms" },
   { href: "/roommates", label: "Roommates" },
   { href: "/saved", label: "Saved" },
@@ -14,21 +14,21 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="w-full border-t border-hairline bg-paper py-10 text-sm text-muted-ink">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <p className="font-heading font-semibold text-ink">Student Nest</p>
-          <p>Rooms are listed by their owners. Student Nest does not charge brokerage.</p>
+    <footer className="bg-midnight text-sm text-white [&_:focus-visible]:outline-sun">
+      <div className="mx-auto flex max-w-[1360px] flex-col justify-between gap-9 px-5 py-12 sm:px-8 md:flex-row md:items-center lg:px-16">
+        <div>
+          <Wordmark />
+          <p className="mt-3 max-w-xs leading-relaxed text-white/75">
+            Rooms are listed by their owners. Student Nest does not charge brokerage.
+          </p>
         </div>
-
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2">
-          {FOOTER_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-caption text-muted-ink hover:text-ballpoint hover:underline transition-colors"
-            >
-              {item.label}
+        <nav
+          aria-label="Footer navigation"
+          className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 sm:gap-x-8"
+        >
+          {links.map(({ href, label }) => (
+            <Link key={href} href={href} className="py-1 font-medium hover:text-sun">
+              {label}
             </Link>
           ))}
         </nav>

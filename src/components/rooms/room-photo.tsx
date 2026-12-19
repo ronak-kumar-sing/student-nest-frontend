@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { RiBuilding2Line } from "@remixicon/react";
 import { formatRoomType } from "@/lib/api/format";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +16,16 @@ export interface RoomPhotoProps {
   priority?: boolean;
 }
 
+// The backend seed uses solid-colour swatches for these three filenames.
+export function isSeedSwatch(src?: string | null) {
+  return (
+    !!src &&
+    /\/properties\/seed_(demo_)?prop_\d+\/images\/[123]\.jpg(?:\?|$)/.test(
+      src.replace(/%2f/gi, "/")
+    )
+  );
+}
+
 export function RoomPhoto({
   src,
   alt,
@@ -28,43 +37,28 @@ export function RoomPhoto({
   priority = false,
 }: RoomPhotoProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const error = Boolean(src && failedSrc === src);
 
-  if (!src || error) {
-    const typeLabel = roomType ? formatRoomType(roomType) : "Room photo";
-
+  if (!src || src === failedSrc || isSeedSwatch(src)) {
+    const art = roomType?.endsWith("bhk")
+      ? "bg-[url('/campus/flat.webp')]"
+      : roomType === "pg" || roomType === "shared_room" || roomType === "hostel"
+        ? "bg-[url('/campus/shared.webp')]"
+        : "bg-[url('/campus/room.webp')]";
+    const typeLabel = roomType && formatRoomType(roomType);
     return (
       <div
         role="img"
-        aria-label={alt || `${typeLabel} placeholder`}
+        aria-label={alt || "Photo unavailable"}
         className={cn(
-          "relative flex flex-col items-center justify-center overflow-hidden bg-card border border-hairline text-ink select-none",
-          fill ? "absolute inset-0 size-full" : "size-full",
+          "flex size-full items-end justify-center overflow-hidden bg-cover bg-center p-2 select-none",
+          art,
+          fill && "absolute inset-0",
           className
         )}
       >
-        {/* Subtle architectural drafting grid */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-45"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px)",
-            backgroundSize: "18px 18px",
-          }}
-        />
-        {/* Corner blueprint frame marks */}
-        <div
-          aria-hidden="true"
-          className="relative z-10 flex flex-col items-center gap-1 rounded-sm border border-control-border/70 bg-paper/95 px-3 py-2 text-center shadow-2xs"
-        >
-          <RiBuilding2Line className="size-5 text-ballpoint" aria-hidden="true" />
-          <span className="font-heading text-xs font-semibold tracking-tight text-ink">
-            {typeLabel}
-          </span>
-          <span className="text-[11px] leading-tight text-muted-ink">
-            Photo unavailable
-          </span>
+        <div className="flex flex-wrap justify-center gap-x-1.5 rounded-lg bg-white/95 px-2 py-1 text-center text-xs text-midnight">
+          {typeLabel && <strong>{typeLabel}</strong>}
+          <span>Photo unavailable</span>
         </div>
       </div>
     );
@@ -77,7 +71,7 @@ export function RoomPhoto({
         alt={alt}
         fill
         unoptimized
-        priority={priority}
+        loading={priority ? "eager" : "lazy"}
         onError={() => setFailedSrc(src)}
         className={cn("object-cover", className)}
         sizes="(max-width: 640px) 160px, 240px"
@@ -92,7 +86,7 @@ export function RoomPhoto({
       width={width || 320}
       height={height || 240}
       unoptimized
-      priority={priority}
+      loading={priority ? "eager" : "lazy"}
       onError={() => setFailedSrc(src)}
       className={cn("object-cover", className)}
     />

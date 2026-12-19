@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getProperty, type PropertyPublic } from "@/lib/api";
@@ -17,7 +18,8 @@ import { isApiError } from "@/lib/api/errors";
 import { cityName } from "@/lib/search-params";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useFavoriteMutation } from "@/hooks/use-favorite-mutation";
-import { RoomPhoto } from "./room-photo";
+import { RoomPhoto, isSeedSwatch } from "./room-photo";
+import { PropertyMap, propertyPoint, validPoint } from "./room-map";
 import { ApplyPanel } from "./apply-panel";
 import { RoomReviews } from "./room-reviews";
 import { ErrorState } from "@/components/states/error-state";
@@ -25,6 +27,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import {
   RiShieldCheckFill,
+  RiMap2Line,
+  RiImageLine,
   RiShieldKeyholeLine,
   RiMapPinLine,
   RiHeartLine,
@@ -43,7 +47,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
 
   const {
     data: property,
-    isLoading,
+    isPending,
     isError,
     error,
     refetch,
@@ -57,22 +61,23 @@ export function RoomDetail({ id }: RoomDetailProps) {
     enabled: status !== "loading",
   });
 
+  const [showMap, setShowMap] = useState(false);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
   const favoriteMutation = useFavoriteMutation();
 
-  if (isLoading) {
+  if (isPending || status === "loading") {
     return (
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="space-y-6">
           <Skeleton className="h-8 w-48" />
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8 space-y-4">
-              <Skeleton className="aspect-16/9 w-full rounded-sm" />
+              <Skeleton className="aspect-16/9 w-full rounded-2xl" />
               <Skeleton className="h-10 w-3/4" />
               <Skeleton className="h-6 w-1/2" />
             </div>
             <div className="lg:col-span-4">
-              <Skeleton className="h-80 w-full rounded-sm" />
+              <Skeleton className="h-80 w-full rounded-2xl" />
             </div>
           </div>
         </div>
@@ -112,7 +117,8 @@ export function RoomDetail({ id }: RoomDetailProps) {
 
   if (!property) return null;
 
-  const images = property.images ?? [];
+  const point = propertyPoint(property);
+  const images = (property.images ?? []).filter((image) => !isSeedSwatch(image.url));
   const activeImage = images[selectedPhotoIndex] || images[0];
   const isMutatingThisProperty =
     favoriteMutation.isPending &&
@@ -155,85 +161,122 @@ export function RoomDetail({ id }: RoomDetailProps) {
               router.push("/rooms");
             }
           }}
-          className="inline-flex items-center gap-1.5 text-caption font-medium text-muted-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-ballpoint cursor-pointer"
+          className="inline-flex min-h-9 items-center gap-1.5 text-caption font-medium text-muted-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-ballpoint cursor-pointer"
         >
           <RiArrowLeftLine className="size-4" />
           <span>Back to results</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Left Column: Details & Gallery (cols 1-8) */}
-        <div className="lg:col-span-8 space-y-8">
-          {/* Gallery */}
-          <div className="space-y-3">
-            <div className="relative aspect-16/9 w-full overflow-hidden rounded-sm border border-hairline bg-card">
-              <RoomPhoto
-                src={activeImage?.url}
-                alt={`${property.title} photo ${selectedPhotoIndex + 1} of ${images.length || 1}`}
-                roomType={property.roomType}
-                fill
-                priority
-              />
-            </div>
-
-            {images.length > 1 && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {images.map((img, idx) => (
-                  <button
-                    key={img.url || idx}
-                    type="button"
-                    onClick={() => setSelectedPhotoIndex(idx)}
-                    aria-label={`View photo ${idx + 1} of ${images.length}`}
-                    className={`relative aspect-4/3 w-20 shrink-0 overflow-hidden rounded border transition-colors ${
-                      idx === selectedPhotoIndex
-                        ? "border-ballpoint ring-2 ring-ballpoint/30"
-                        : "border-hairline hover:border-muted-ink"
-                    }`}
-                  >
-                    <RoomPhoto
-                      src={img.url}
-                      alt={`${property.title} thumbnail ${idx + 1}`}
-                      roomType={property.roomType}
-                      fill
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Heading and Locality */}
-          <div>
-            <div className="flex items-start justify-between gap-4">
-              <h1 className="font-heading text-title sm:text-display font-bold text-ink leading-tight">
-                {property.title}
-              </h1>
-              <button
-                type="button"
-                onClick={handleToggleFavorite}
-                disabled={isMutatingThisProperty}
-                aria-pressed={saved}
-                aria-label={saved ? "Remove from saved" : "Save room"}
-                className="p-2 text-muted-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer shrink-0"
-              >
-                {saved ? (
-                  <RiHeartFill className="size-6 text-destructive" aria-hidden="true" />
-                ) : (
-                  <RiHeartLine className="size-6" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <p className="mt-1 text-body text-muted-ink">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="min-w-0 wrap-anywhere">
+          <h1 className="font-heading text-title font-semibold leading-tight tracking-tight text-ink sm:text-display">
+            {property.title}
+          </h1>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="flex items-center gap-1.5 text-muted-ink">
+              <RiMapPinLine className="size-4 shrink-0" aria-hidden="true" />
               {property.address.locality}, {resolvedCity}
             </p>
+            {point && (
+              <button
+                type="button"
+                aria-pressed={showMap}
+                onClick={() => setShowMap(!showMap)}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-sm font-semibold text-ballpoint underline underline-offset-4 hover:text-ink"
+              >
+                {showMap ? (
+                  <RiImageLine className="size-4" aria-hidden="true" />
+                ) : (
+                  <RiMap2Line className="size-4" aria-hidden="true" />
+                )}
+                {showMap ? "Show photos" : "View on map"}
+              </button>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleToggleFavorite}
+          disabled={isMutatingThisProperty}
+          aria-pressed={saved}
+          aria-label={saved ? "Remove from saved" : "Save room"}
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-hairline bg-card text-ink hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {saved ? (
+            <RiHeartFill className="size-5 text-destructive" aria-hidden="true" />
+          ) : (
+            <RiHeartLine className="size-5" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
+          {showMap && point ? (
+            <PropertyMap property={property} />
+          ) : (
+            <div className="space-y-3">
+              <div className="relative aspect-16/9 w-full overflow-hidden rounded-2xl border border-hairline bg-card">
+                <RoomPhoto
+                  src={activeImage?.url}
+                  alt={`${property.title} photo ${selectedPhotoIndex + 1} of ${images.length || 1}`}
+                  roomType={property.roomType}
+                  fill
+                  priority
+                />
+              </div>
+
+              {images.length > 1 && (
+                <div className="flex items-center gap-3 overflow-x-auto p-1">
+                  {images.map((img, idx) => (
+                    <button
+                      key={img.url || idx}
+                      type="button"
+                      onClick={() => setSelectedPhotoIndex(idx)}
+                      aria-label={`View photo ${idx + 1} of ${images.length}`}
+                      aria-pressed={idx === selectedPhotoIndex}
+                      className={`relative aspect-4/3 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-colors ${
+                        idx === selectedPhotoIndex
+                          ? "border-ballpoint ring-2 ring-ballpoint/30"
+                          : "border-hairline hover:border-muted-ink"
+                      }`}
+                    >
+                      <RoomPhoto
+                        src={img.url}
+                        alt={`${property.title} thumbnail ${idx + 1}`}
+                        roomType={property.roomType}
+                        fill
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
+            <p className="text-caption text-muted-ink">
+              <span className="font-heading text-2xl font-bold tracking-tight text-ink">
+                {formatRupees(property.rentPaise)}
+              </span>{" "}
+              /month
+            </p>
+            {role !== "owner" && (
+              <a
+                href="#booking"
+                className={cn(buttonVariants({ variant: "sun" }), "h-11 px-5")}
+              >
+                Booking options
+              </a>
+            )}
           </div>
 
           {/* Location Privacy Notice / Revealed Address */}
           {property.addressRevealed && property.address.line1 ? (
             <section
               aria-label="Exact property address"
-              className="rounded-sm border border-[var(--mint-slip-border)] bg-mint-slip p-4 text-[var(--mint-slip-ink)] space-y-1"
+              className="rounded-xl border border-[var(--mint-slip-border)] bg-mint-slip p-4 text-[var(--mint-slip-ink)] space-y-1"
             >
               <div className="flex items-center gap-2 font-semibold text-body">
                 <RiMapPinLine className="size-4 shrink-0" aria-hidden="true" />
@@ -245,7 +288,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
                 {property.address.locality}, {resolvedCity}{" "}
                 {property.address.pincode}
               </p>
-              {property.exactLocation && (
+              {validPoint(property.exactLocation) && (
                 <p className="text-xs opacity-90 tabular-nums">
                   Coordinates: {property.exactLocation.lat.toFixed(4)},{" "}
                   {property.exactLocation.lng.toFixed(4)}
@@ -255,7 +298,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
           ) : (
             <div
               role="note"
-              className="rounded-sm border border-[var(--marigold-border)] bg-marigold p-4 text-[var(--marigold-ink)] flex items-start gap-3"
+              className="flex items-start gap-3 rounded-xl bg-sun/15 p-4 text-ink"
             >
               <RiShieldKeyholeLine
                 className="size-5 shrink-0 mt-0.5"
@@ -274,15 +317,15 @@ export function RoomDetail({ id }: RoomDetailProps) {
           )}
 
           {/* Owner Block */}
-          <div className="rounded-sm border border-hairline bg-card p-4 flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-card p-4 wrap-anywhere">
             <div>
               <span className="text-caption text-muted-ink">Listed by owner</span>
-              <p className="font-heading text-lead font-semibold text-ink">
+              <p className="font-heading text-lead font-semibold tracking-tight text-ink">
                 {property.owner?.displayName || "Owner"}
               </p>
             </div>
             {isOwnerVerified && (
-              <span className="inline-flex items-center gap-1 rounded border border-[var(--mint-slip-border)] bg-mint-slip px-2.5 py-1 text-caption font-semibold text-[var(--mint-slip-ink)]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--mint-slip-border)] bg-mint-slip px-2.5 py-1 text-caption font-semibold text-[var(--mint-slip-ink)]">
                 <RiShieldCheckFill className="size-4 text-[var(--jade-accent)]" aria-hidden="true" />
                 <span>Verified owner</span>
               </span>
@@ -291,7 +334,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
 
           {/* Rent & Bills */}
           <div className="space-y-2 border-t border-hairline pt-6">
-            <h2 className="font-heading text-lead font-semibold text-ink">
+            <h2 className="font-heading text-lead font-semibold tracking-tight text-ink">
               Rent & charges
             </h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -326,7 +369,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
 
           {/* Facts list as DL */}
           <div className="border-t border-hairline pt-6 space-y-3">
-            <h2 className="font-heading text-lead font-semibold text-ink">
+            <h2 className="font-heading text-lead font-semibold tracking-tight text-ink">
               Overview
             </h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 text-caption">
@@ -384,14 +427,14 @@ export function RoomDetail({ id }: RoomDetailProps) {
           {/* Amenities */}
           {property.amenities && property.amenities.length > 0 && (
             <div className="border-t border-hairline pt-6 space-y-3">
-              <h2 className="font-heading text-lead font-semibold text-ink">
+              <h2 className="font-heading text-lead font-semibold tracking-tight text-ink">
                 Amenities
               </h2>
               <ul className="flex flex-wrap gap-2">
                 {property.amenities.map((am) => (
                   <li
                     key={am}
-                    className="rounded-sm border border-hairline bg-card px-3 py-1.5 text-caption font-medium text-ink"
+                    className="rounded-full border border-hairline bg-card px-3 py-1.5 text-caption font-medium text-ink"
                   >
                     {formatAmenity(am)}
                   </li>
@@ -403,7 +446,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
           {/* House Rules */}
           {property.houseRules && (
             <div className="border-t border-hairline pt-6 space-y-3">
-              <h2 className="font-heading text-lead font-semibold text-ink">
+              <h2 className="font-heading text-lead font-semibold tracking-tight text-ink">
                 House rules
               </h2>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 text-caption">
@@ -452,7 +495,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
           {/* Nearby places */}
           {property.nearby && property.nearby.length > 0 && (
             <div className="border-t border-hairline pt-6 space-y-3">
-              <h2 className="font-heading text-lead font-semibold text-ink">
+              <h2 className="font-heading text-lead font-semibold tracking-tight text-ink">
                 Nearby places
               </h2>
               <ul className="divide-y divide-hairline">
@@ -471,7 +514,7 @@ export function RoomDetail({ id }: RoomDetailProps) {
           {/* Description */}
           {property.description && (
             <div className="border-t border-hairline pt-6 space-y-3">
-              <h2 className="font-heading text-lead font-semibold text-ink">
+              <h2 className="font-heading text-lead font-semibold tracking-tight text-ink">
                 About this room
               </h2>
               <p className="text-body text-ink max-w-[70ch] whitespace-pre-line leading-relaxed">
@@ -485,9 +528,13 @@ export function RoomDetail({ id }: RoomDetailProps) {
         </div>
 
         {/* Right Column: Sticky Apply Panel (cols 9-12) */}
-        <div className="lg:col-span-4 lg:sticky lg:top-20">
+        <section
+          id="booking"
+          aria-label="Booking options"
+          className="min-w-0 scroll-mt-24 lg:sticky lg:top-24 lg:col-span-4"
+        >
           <ApplyPanel property={property} />
-        </div>
+        </section>
       </div>
     </div>
   );

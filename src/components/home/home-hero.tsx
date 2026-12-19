@@ -1,29 +1,30 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
-  searchRooms,
-  type CityDto,
-  type RoomCard,
-  type SearchRoomsResponse,
-} from "@/lib/api";
-import { useAuth } from "@/lib/auth/auth-provider";
+  RiArrowDownSLine,
+  RiArrowRightLine,
+  RiGraduationCapLine,
+  RiMapPinLine,
+  RiSearchLine,
+  RiWallet3Line,
+} from "@remixicon/react";
+import { searchRooms, type CityDto, type SearchRoomsResponse } from "@/lib/api";
+import { formatRupees, formatGenderPolicy } from "@/lib/api/format";
+import { cityName, DEFAULT_CITY, filtersToSearchParams } from "@/lib/search-params";
 import { useCities } from "@/hooks/use-cities";
-import { DemoSignIn } from "@/components/auth/demo-sign-in";
+import { RoomPhoto } from "@/components/rooms/room-photo";
 import { SearchSuggestInput } from "@/components/rooms/search-suggest-input";
-import { LandingExplainer } from "@/components/home/landing-explainer";
-import { cityName, filtersToSearchParams } from "@/lib/search-params";
-import { formatRupees, formatRoomType, formatGenderPolicy } from "@/lib/api/format";
-import { Handbill } from "@/components/handbill/handbill";
-import { TearOffStrip } from "@/components/handbill/tear-off-strip";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/states/error-state";
-import { cn } from "@/lib/utils";
+import { CityDirectory } from "./city-directory";
+import { RoommateBanner } from "./roommate-banner";
+import { LandingExplainer } from "./landing-explainer";
 
 export interface HomeHeroProps {
   initialCities?: CityDto[];
@@ -32,317 +33,206 @@ export interface HomeHeroProps {
 
 export function HomeHero({ initialCities, initialFeaturedRooms }: HomeHeroProps = {}) {
   const router = useRouter();
-  const { status: authStatus } = useAuth();
-  const [city, setCity] = useState("indore");
+  const [city, setCity] = useState<string>(DEFAULT_CITY);
   const [q, setQ] = useState("");
   const [maxRent, setMaxRent] = useState("");
-
   const { cities } = useCities(city, initialCities);
+  const selectedCity = cityName(city, cities);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const params = filtersToSearchParams({
       city,
-      q: q.trim() || undefined,
+      q,
       maxRent: maxRent ? Number(maxRent) : undefined,
       roomType: [],
       amenities: [],
     });
-    const qs = params.toString();
-    router.push(`/rooms${qs ? `?${qs}` : ""}`);
-  };
+    router.push(`/rooms?${params}`);
+  }
 
-  const {
-    data: previewData,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery({
-    queryKey: ["home-handbills"],
-    queryFn: async () => {
-      return await searchRooms({
-        city: "indore",
-        sort: "newest",
-        limit: 3,
-      });
-    },
-    initialData: initialFeaturedRooms,
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ["home-rooms", city],
+    queryFn: () => searchRooms({ city, sort: "newest", limit: 3 }),
+    initialData: city === DEFAULT_CITY ? initialFeaturedRooms : undefined,
     staleTime: 2 * 60 * 1000,
   });
 
-  const rooms: RoomCard[] = previewData?.items ?? [];
-
-  const handbillConfigs: Array<{
-    tone: "marigold" | "pink" | "mint";
-    tilt: number;
-    delayMs: number;
-  }> = [
-    { tone: "marigold", tilt: -2, delayMs: 0 },
-    { tone: "pink", tilt: 1.5, delayMs: 140 },
-    { tone: "mint", tilt: -1, delayMs: 280 },
-  ];
-
-  const handbillOffsets = ["lg:ml-0", "lg:ml-8 -mt-2", "lg:ml-3 -mt-2"];
-
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-        {/* Left column: Headings and Search Form (cols 1-7) */}
-        <div className="lg:col-span-7 space-y-6">
-          <div>
-            <h1 className="font-heading text-display sm:text-hero font-extrabold tracking-tight text-ink leading-none">
-              Rooms near your college,{" "}
-              <span className="font-medium text-ink block sm:inline">
-                straight from the owner.
-              </span>
-            </h1>
-            <p className="mt-4 text-lead text-muted-ink max-w-xl">
-              Search rooms and PGs listed by their owners in Indore, Bhopal and Pune. No brokers, no brokerage.
-            </p>
-          </div>
+    <>
+      <section
+        aria-labelledby="home-heading"
+        className="relative isolate flex min-h-[650px] flex-col items-center bg-[#122e62] px-4 pt-26 pb-53 text-center text-white md:min-h-[clamp(450px,40vw,680px)] md:justify-center md:py-20"
+      >
+        <picture className="absolute inset-0 -z-10 md:top-auto md:h-[min(100%,40vw)] md:mask-t-from-85% md:mask-t-to-100% xl:mask-none">
+          <source media="(max-width: 767px)" srcSet="/campus/mobile.webp" />
+          <Image
+            src="/campus/hero.webp"
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+            className="object-bottom min-[380px]:object-cover md:object-fill 2xl:object-cover"
+          />
+        </picture>
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-[#051229]/70 via-[#0b193a]/15 to-transparent" />
+        <h1
+          id="home-heading"
+          className="max-w-[9em] text-balance font-story text-[clamp(2.8rem,11vw,3.8rem)] leading-[1.02] font-medium tracking-[-0.045em] md:max-w-none md:text-[clamp(3rem,5.4vw,5.75rem)]"
+        >
+          Find your home near campus
+        </h1>
+        <p className="mt-3 max-w-[23em] text-base leading-snug text-balance text-white/95 md:max-w-none md:text-lg lg:text-xl">
+          Rooms, PGs and flats directly from owners. Zero brokerage.
+        </p>
 
-          {/* Search Form */}
-          <form
-            onSubmit={handleSearch}
-            className="rounded-sm border border-hairline bg-card p-5 sm:p-6 space-y-4 shadow-xs"
-          >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {/* City select */}
-              <div className="space-y-1.5">
-                <label htmlFor="home-city" className="block text-caption font-medium text-ink">
-                  City
-                </label>
-                <select
-                  id="home-city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="h-9 w-full rounded border border-control-border bg-paper px-3 py-1 text-caption text-ink focus-visible:outline-2 focus-visible:outline-ballpoint"
-                >
-                  {cities.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Locality or college with autocomplete */}
-              <div className="space-y-1.5 sm:col-span-2">
-                <label htmlFor="home-q" className="block text-caption font-medium text-ink">
-                  College or locality (optional)
-                </label>
-                <SearchSuggestInput
-                  id="home-q"
-                  name="q"
-                  city={city}
-                  value={q}
-                  onChange={setQ}
-                  placeholder="e.g. Holkar Science or Bhanwar Kuan"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
-              {/* Max rent */}
-              <div className="space-y-1.5 sm:col-span-2">
-                <label htmlFor="home-budget" className="block text-caption font-medium text-ink">
-                  Max rent per month (₹)
-                </label>
-                <Input
-                  id="home-budget"
-                  type="number"
-                  placeholder="e.g. 8000"
-                  value={maxRent}
-                  onChange={(e) => setMaxRent(e.target.value)}
-                  className="border-control-border text-caption"
-                />
-              </div>
-
-              {/* Submit */}
-              <Button
-                type="submit"
-                className="w-full bg-ballpoint text-ballpoint-foreground font-semibold h-10"
+        <form
+          onSubmit={handleSearch}
+          role="search"
+          aria-label="Room search"
+          className="mt-7 grid w-full max-w-md grid-cols-2 items-center gap-y-3 rounded-[26px] bg-white p-3 text-left text-midnight shadow-[0_12px_40px_#04143640] ring-5 ring-white/15 [color-scheme:light] md:mt-8 md:max-w-[min(900px,85vw)] lg:mt-10 md:grid-cols-[1fr_1.65fr_1fr_auto] md:rounded-full md:p-2.5 lg:pl-4"
+        >
+          <div className="relative flex min-w-0 items-center gap-2 rounded-full px-2 py-1 focus-within:ring-2 focus-within:ring-[#214684] lg:gap-3 lg:px-5">
+            <RiMapPinLine aria-hidden="true" className="size-5 shrink-0 lg:size-6" />
+            <div className="min-w-0 flex-1">
+              <label htmlFor="home-city" className="block text-sm font-bold">
+                City
+              </label>
+              <select
+                id="home-city"
+                value={city}
+                onChange={(event) => {
+                  setCity(event.target.value);
+                  setQ("");
+                }}
+                className="w-full appearance-none truncate bg-transparent pr-5 text-base text-[#515b70] outline-none md:text-sm lg:text-base"
               >
-                Search rooms
-              </Button>
-            </div>
-          </form>
-
-          {authStatus !== "signed-in" && (
-            <div className="pt-2">
-              <Suspense fallback={null}>
-                <DemoSignIn variant="hero" />
-              </Suspense>
-            </div>
-          )}
-
-          {/* Section quick-jump links */}
-          <nav aria-label="Guide sections" className="flex flex-wrap items-center gap-2 pt-1">
-            {[
-              { href: "#cities", label: "Cities & campuses" },
-              { href: "#how-it-works", label: "Student & owner steps" },
-              { href: "#features", label: "All features" },
-              { href: "#trust", label: "Zero brokerage" },
-              { href: "#faq", label: "Questions" },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-sm border border-hairline bg-card px-3 py-1 text-caption font-medium text-ink hover:border-ballpoint hover:text-ballpoint transition-colors"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Below lg: Handbill preview shown here */}
-          <div className="lg:hidden pt-4">
-            {isLoading && (
-              <div className="handbill bg-marigold text-[var(--marigold-ink)] p-5 rounded-sm border border-[var(--marigold-border)]">
-                <Skeleton className="h-6 w-3/4 bg-current/15 mb-2" />
-                <Skeleton className="h-4 w-1/2 bg-current/15 mb-4" />
-                <Skeleton className="h-8 w-1/3 bg-current/15" />
-              </div>
-            )}
-
-            {isError && (
-              <ErrorState
-                title="Could not load featured rooms"
-                error={error}
-                onRetry={() => refetch()}
+                {cities.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <RiArrowDownSLine
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 bottom-1.5 size-4 lg:right-5"
               />
-            )}
-
-            {!isLoading && !isError && rooms.length === 0 && (
-              <div className="rounded-sm border border-hairline bg-card p-6 text-center text-muted-ink">
-                <p>No rooms listed in Indore yet.</p>
-                <div className="mt-3 flex justify-center gap-3">
-                  <Link href="/rooms?city=bhopal" className="text-ballpoint hover:underline text-caption">
-                    Try Bhopal
-                  </Link>
-                  <Link href="/rooms?city=pune" className="text-ballpoint hover:underline text-caption">
-                    Try Pune
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {!isLoading && !isError && rooms.length > 0 && (
-              <Handbill
-                tone="marigold"
-                tilt={-1.5}
-                className="w-full shadow-md"
-              >
-                <h3 className="font-heading text-title font-bold text-inherit">
-                  {rooms[0].title}
-                </h3>
-                <p className="text-caption text-inherit font-medium mt-1 opacity-95">
-                  {rooms[0].locality}, {cityName(rooms[0].citySlug, cities)}
-                </p>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-heading text-title font-extrabold text-inherit">
-                    {formatRupees(rooms[0].rentPaise)}
-                  </span>
-                  <span className="text-caption text-inherit opacity-90">/month</span>
-                </div>
-                <div className="mt-2 text-caption text-inherit flex items-center gap-2">
-                  <span>{formatRoomType(rooms[0].roomType)}</span>
-                  <span className="h-3 w-px bg-current/35" aria-hidden="true" />
-                  <span>{formatGenderPolicy(rooms[0].genderPolicy)}</span>
-                </div>
-                <TearOffStrip
-                  label="Contact owner"
-                  href={`/rooms/${rooms[0].id}`}
-                  count={3}
-                />
-              </Handbill>
-            )}
+            </div>
           </div>
-        </div>
 
-        {/* Right column: Three hero handbills for desktop lg (cols 8-12) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col gap-6 relative pt-4">
-          {isLoading && (
-            <div className="space-y-4">
+          <div className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 border-t border-slate-200 px-2 pt-3 md:col-span-1 md:col-start-2 md:row-start-1 md:border-x md:border-t-0 md:px-4 md:pt-0 lg:gap-3 lg:px-6">
+            <RiGraduationCapLine aria-hidden="true" className="size-5 shrink-0 lg:size-6" />
+            <div className="min-w-0 flex-1">
+              <label htmlFor="home-q" className="block text-sm font-bold">
+                College or locality
+              </label>
+              <SearchSuggestInput
+                id="home-q"
+                name="q"
+                city={city}
+                value={q}
+                onChange={setQ}
+                placeholder="Enter college or area"
+                className="h-6 rounded border-none bg-transparent p-0 text-base text-midnight placeholder:text-[#515b70] focus-visible:ring-2 focus-visible:ring-[#214684] md:text-sm lg:text-base"
+              />
+            </div>
+          </div>
+
+          <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-2 border-l border-slate-200 pl-3 md:col-start-3 md:border-0 md:px-4 lg:gap-3 lg:px-6">
+            <RiWallet3Line aria-hidden="true" className="size-5 shrink-0 lg:size-6" />
+            <div className="min-w-0">
+              <label htmlFor="home-budget" className="block text-sm font-bold">
+                Max rent<span className="sr-only"> per month in rupees</span>
+              </label>
+              <input
+                id="home-budget"
+                type="number"
+                min="0"
+                inputMode="numeric"
+                placeholder="₹ / month"
+                value={maxRent}
+                onChange={(event) => setMaxRent(event.target.value)}
+                className="h-6 w-full rounded text-base text-midnight outline-[#214684] placeholder:text-[#515b70] md:text-sm lg:text-base"
+              />
+            </div>
+          </div>
+          <Button
+            type="submit"
+            variant="sun"
+            className="col-span-2 h-12 gap-2 px-5 text-[15px] font-bold focus-visible:ring-[#214684] md:col-span-1 md:h-14 lg:px-7"
+          >
+            <RiSearchLine aria-hidden="true" className="size-5" />
+            Search rooms
+          </Button>
+        </form>
+      </section>
+
+      <div className="mx-auto max-w-[1360px] space-y-14 px-5 py-10 sm:px-8 md:space-y-20 md:py-14 lg:px-16">
+        <CityDirectory cities={cities} />
+
+        <section aria-labelledby="new-rooms">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <h2 id="new-rooms" className="text-2xl font-semibold tracking-tight sm:text-[34px]">
+              New in {selectedCity}
+            </h2>
+            <Link
+              href={`/rooms?city=${encodeURIComponent(city)}&sort=newest`}
+              className="flex shrink-0 items-center gap-2 text-sm font-semibold hover:underline"
+            >
+              View all <RiArrowRightLine aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+          {isLoading ? (
+            <div className="grid gap-6 md:grid-cols-3" aria-busy="true" aria-label="Loading rooms">
               {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="rounded-sm border border-hairline bg-card p-5 shadow-xs"
-                >
-                  <Skeleton className="h-6 w-3/4 bg-hairline/60 mb-2" />
-                  <Skeleton className="h-4 w-1/2 bg-hairline/40 mb-3" />
-                  <Skeleton className="h-7 w-1/3 bg-hairline/50" />
-                </div>
+                <Skeleton key={i} className="aspect-video rounded-2xl" />
               ))}
             </div>
-          )}
-
-          {isError && (
+          ) : isError ? (
             <ErrorState
+              className="rounded-2xl"
               title="Could not load featured rooms"
               error={error}
               onRetry={() => refetch()}
             />
-          )}
-
-          {!isLoading && !isError && rooms.length === 0 && (
-            <div className="rounded-sm border border-hairline bg-card p-6 text-center text-muted-ink">
-              <p>No rooms listed in Indore yet.</p>
-              <div className="mt-3 flex justify-center gap-3">
-                <Link href="/rooms?city=bhopal" className="text-ballpoint hover:underline text-caption">
-                  Try Bhopal
-                </Link>
-                <Link href="/rooms?city=pune" className="text-ballpoint hover:underline text-caption">
-                  Try Pune
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {!isLoading &&
-            !isError &&
-            rooms.map((room, idx) => {
-              const cfg = handbillConfigs[idx] || handbillConfigs[0];
-              const offset = handbillOffsets[idx] || "lg:ml-0";
-              return (
-                <Handbill
+          ) : data?.items.length ? (
+            <div className="grid gap-6 md:grid-cols-3">
+              {data.items.map((room) => (
+                <Link
                   key={room.id}
-                  tone={cfg.tone}
-                  tilt={cfg.tilt}
-                  pinned={true}
-                  animationDelayMs={cfg.delayMs}
-                  className={cn("w-full shadow-md transition-none", offset)}
+                  href={`/rooms/${room.id}`}
+                  className="group min-w-0 rounded-2xl"
                 >
-                  <h3 className="font-heading text-lead font-bold text-inherit line-clamp-1">
+                  <div className="relative aspect-video overflow-hidden rounded-2xl bg-secondary">
+                    <RoomPhoto src={room.coverImageUrl} alt="" roomType={room.roomType} />
+                  </div>
+                  <h3 className="mt-4 truncate text-lg font-semibold group-hover:underline">
                     {room.title}
                   </h3>
-                  <p className="text-caption text-inherit font-medium mt-0.5 opacity-95">
-                    {room.locality}, {cityName(room.citySlug, cities)}
+                  <p className="mt-1 text-sm text-muted-ink">
+                    {room.locality}, {selectedCity} · {formatGenderPolicy(room.genderPolicy)}
                   </p>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="font-heading text-title font-extrabold text-inherit">
-                      {formatRupees(room.rentPaise)}
-                    </span>
-                    <span className="text-caption text-inherit opacity-90">/month</span>
-                  </div>
-                  <div className="mt-1 text-caption text-inherit font-medium flex items-center gap-2">
-                    <span>{formatRoomType(room.roomType)}</span>
-                    <span className="h-3 w-px bg-current/35" aria-hidden="true" />
-                    <span>{formatGenderPolicy(room.genderPolicy)}</span>
-                  </div>
-                  <TearOffStrip
-                    label="Contact owner"
-                    href={`/rooms/${room.id}`}
-                    count={3}
-                  />
-                </Handbill>
-              );
-            })}
-        </div>
-      </div>
+                  <p className="mt-2 text-sm text-muted-ink">
+                    <strong className="text-lg text-ink">{formatRupees(room.rentPaise)}</strong> /
+                    month{room.tenancyType === "per_bed" && " per bed"}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-ink">
+              No rooms listed in {selectedCity} yet.{" "}
+              <a href="#cities" className="font-semibold text-ballpoint underline">
+                Try another city
+              </a>
+            </p>
+          )}
+        </section>
 
-      <LandingExplainer cities={cities} />
-    </div>
+        <RoommateBanner />
+        <LandingExplainer />
+      </div>
+    </>
   );
 }

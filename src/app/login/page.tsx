@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="py-12 sm:py-16 px-4">
+    <div className="flex min-h-[calc(100svh-4.5rem)] items-center bg-midnight bg-[url('/campus/mobile.webp')] bg-cover bg-bottom px-4 py-12 sm:py-16 md:bg-[url('/campus/hero.webp')] lg:min-h-[calc(100svh-5.5rem)]">
       <Suspense fallback={<LoadingState message="Loading sign-in..." />}>
         <LoginForm />
       </Suspense>

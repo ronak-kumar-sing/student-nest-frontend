@@ -99,7 +99,7 @@ describe("Landing page explainer & footer navigation", () => {
       ],
       total: 1,
     });
-    mockSearchSuggest.mockResolvedValue({ items: [] });
+    mockSearchSuggest.mockResolvedValue([]);
     mockGetDemoAccounts.mockResolvedValue({ enabled: false, accounts: [] });
   });
 
@@ -107,7 +107,7 @@ describe("Landing page explainer & footer navigation", () => {
     renderWithQuery(<HomeHero />);
 
     expect(
-      screen.getByRole("heading", { name: /Where Student Nest operates/i })
+      screen.getByRole("heading", { name: /Explore by city/i })
     ).toBeInTheDocument();
 
     await waitFor(() => {
@@ -172,7 +172,7 @@ describe("Landing page explainer & footer navigation", () => {
     expect(privacyQuestion).toHaveAttribute("aria-expanded", "true");
     expect(brokerageQuestion).toHaveAttribute("aria-expanded", "false");
     expect(
-      screen.getByText(/privacy-fuzzed map circle/i)
+      screen.getByText(/map shows an approximate area/i)
     ).toBeInTheDocument();
   });
 
@@ -183,6 +183,28 @@ describe("Landing page explainer & footer navigation", () => {
     await user.click(screen.getByRole("button", { name: "Search rooms" }));
 
     expect(mockPush).toHaveBeenCalledWith("/rooms?city=indore");
+  });
+
+  it("updates previews and clears the previous locality when the city changes", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<HomeHero />);
+    await screen.findByText("1RK near campus in Vijay Nagar");
+    const locality = screen.getByRole("combobox", { name: "College or locality" });
+    await user.type(locality, "Vijay Nagar");
+    await user.type(screen.getByLabelText(/Max rent/i), "9500");
+
+    mockSearchRooms.mockResolvedValue({ items: [], total: 0 });
+    await user.selectOptions(screen.getByLabelText("City"), "pune");
+
+    expect(await screen.findByText(/No rooms listed in Pune/)).toBeInTheDocument();
+    expect(screen.queryByText("1RK near campus in Vijay Nagar")).not.toBeInTheDocument();
+    expect(mockSearchRooms).toHaveBeenLastCalledWith({
+      city: "pune", sort: "newest", limit: 3,
+    });
+    expect(locality).toHaveValue("");
+    await user.type(locality, "Viman Nagar");
+    await user.click(screen.getByRole("button", { name: "Search rooms" }));
+    expect(mockPush).toHaveBeenCalledWith("/rooms?city=pune&q=Viman+Nagar&maxRent=9500");
   });
 
   it("renders expanded SiteFooter links and zero-brokerage notice", () => {

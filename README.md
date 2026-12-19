@@ -50,6 +50,14 @@ When the API runs with demo mode on, `/login` and the home page show "Try as a s
 | NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST | Host and port for the Firebase Auth emulator; leave empty to use real Firebase Auth | localhost:9099 |
 | NEXT_PUBLIC_FIREBASE_PROJECT_ID | Firebase project ID | student-nest-dev |
 | NEXT_PUBLIC_FIREBASE_API_KEY | Firebase API key (any non-empty string for the emulator) | any-non-empty-string-for-emulator |
+| NEXT_PUBLIC_GOOGLE_MAPS_API_KEY | Browser key for the Maps JavaScript API | Empty |
+| NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID | JavaScript map ID for advanced markers | DEMO_MAP_ID |
+
+### Room maps
+
+Add the browser key to `.env.local` before starting or building Next.js. [Restrict it](https://developers.google.com/maps/api-security-best-practices) to the Maps JavaScript API and allowed websites, including `http://localhost:3001` for local testing. Use your own [map ID](https://developers.google.com/maps/documentation/javascript/advanced-markers/start) in production. These public settings are embedded at build time.
+
+Choose **Map** on the rooms page or **View on map** on a listing. Maps load on demand. Search pins use approximate public locations. Only a listing whose API response grants address access can display an exact pin. The list and listing details work without a map key.
 
 ## Scripts
 
@@ -68,9 +76,9 @@ When the API runs with demo mode on, `/login` and the home page show "Try as a s
 
 | Route | Description |
 | --- | --- |
-| `/` | Home page with search form and animated handbill listings |
-| `/rooms` | Search results list with URL-synced filters |
-| `/rooms/[id]` | Room detail view with save and apply to book actions |
+| `/` | Campus search, city directory, latest rooms and roommate matching |
+| `/rooms` | List and map views with URL-synced filters |
+| `/rooms/[id]` | Room photos, location map, save and booking actions |
 | `/login` | Email code sign-in and sign-up flow |
 | `/saved` | Saved rooms list for student accounts |
 | `/bookings` | Booking applications list for student accounts |
@@ -85,7 +93,7 @@ When the API runs with demo mode on, `/login` and the home page show "Try as a s
 docs/
 ├── api/
 │   └── openapi.json          # Copied OpenAPI contract from backend
-└── DESIGN.md                 # Visual design system and handbill concept record
+└── DESIGN.md                 # Current web design and previous handbill concept
 src/
 ├── app/                      # Next.js App Router routes, layouts, and loading/error/not-found boundaries
 ├── components/
@@ -109,15 +117,15 @@ src/
 
 ## Design
 
-See [docs/DESIGN.md](docs/DESIGN.md) for the complete design system specification, colour tokens, typography scale, and layout guidelines.
+See [docs/DESIGN.md](docs/DESIGN.md) for the visual direction, colour tokens and responsive layouts. The website illustrations are documented in [docs/ARTWORK.md](docs/ARTWORK.md).
 
 ## Screenshots
 
-Taken from a local run against the NestJS API and Firebase emulators with seeded data. The seed script does not upload photos, so rooms show the photo placeholder.
+Taken from a local run against the NestJS API and Firebase emulators with seeded data. The seed script uploads solid colour placeholders. The website labels those listings with “Photo unavailable” and a room illustration.
 
 | Home | Search results |
 | --- | --- |
-| ![Home page with three handbill listings](docs/screenshots/home.jpg) | ![Rooms in Indore, list layout with filters](docs/screenshots/rooms.jpg) |
+| ![Campus search and city directory](docs/screenshots/home.jpg) | ![Rooms in Indore, list layout with filters](docs/screenshots/rooms.jpg) |
 
 | Room detail with the apply panel | Saved rooms |
 | --- | --- |

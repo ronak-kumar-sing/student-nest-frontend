@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { createBooking, type PropertyPublic } from "@/lib/api";
 import { formatRupees } from "@/lib/api/format";
@@ -9,7 +10,6 @@ import { friendlyMessage, isApiError } from "@/lib/api/errors";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TourRequestDialog } from "./tour-request-dialog";
-import { cn } from "@/lib/utils";
 import { RiCalendarScheduleLine } from "@remixicon/react";
 
 export interface ApplyPanelProps {
@@ -103,7 +103,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
   }
 
   return (
-    <div className="rounded-sm border border-hairline bg-paper p-5 sm:p-6 shadow-xs space-y-5">
+    <div className="rounded-2xl border border-hairline bg-card p-5 sm:p-6 shadow-xs space-y-5">
       {/* Rent Header */}
       <div className="border-b border-hairline pb-4">
         <span className="text-caption text-muted-ink">Monthly rent</span>
@@ -149,7 +149,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
           </p>
           <Link
             href={`/login?next=/rooms/${property.id}`}
-            className="block w-full text-center py-2.5 rounded bg-ballpoint text-ballpoint-foreground font-semibold text-caption hover:opacity-95"
+            className={cn(buttonVariants({ variant: "sun" }), "h-12 w-full")}
           >
             Log in to apply
           </Link>
@@ -272,7 +272,8 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
           <Button
             type="submit"
             disabled={submitting}
-            className="w-full bg-ballpoint text-ballpoint-foreground font-semibold h-10"
+            variant="sun"
+            className="h-12 w-full"
           >
             {submitting ? "Submitting application..." : "Apply to book"}
           </Button>
@@ -282,10 +283,7 @@ export function ApplyPanel({ property }: ApplyPanelProps) {
               type="button"
               variant="outline"
               onClick={() => setTourDialogOpen(true)}
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "w-full gap-1.5 border-control-border text-ink"
-              )}
+              className="h-11 w-full gap-1.5 rounded-full border-control-border text-ink"
             >
               <RiCalendarScheduleLine className="size-4" aria-hidden="true" />
               Request tour
