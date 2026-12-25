@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import {
   bookingAction,
   getBooking,
@@ -85,7 +86,7 @@ export function BookingsList() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const { ready, wrongRole } = useRequireAuth("student");
+  const { ready, wrongRole, accountError } = useRequireAuth("student");
 
   const activeTab = searchParams.get("tab") === "tours" ? "tours" : "applications";
   const currentStatus = searchParams.get("status") || "all";
@@ -264,8 +265,8 @@ export function BookingsList() {
     }
   };
 
-  if (!ready || (activeTab === "applications" && isLoading)) {
-    return <LoadingState message="Loading your bookings..." />;
+  if (accountError) {
+    return <AccountError />;
   }
 
   if (wrongRole) {
@@ -288,6 +289,10 @@ export function BookingsList() {
         </div>
       </div>
     );
+  }
+
+  if (!ready || (activeTab === "applications" && isLoading)) {
+    return <LoadingState message="Loading your bookings..." />;
   }
 
   const items = data?.items ?? [];

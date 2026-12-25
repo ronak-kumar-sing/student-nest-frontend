@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import { getOwnerAnalyticsSummary } from "@/lib/api";
 import {
   formatBpsPercent,
@@ -30,7 +31,7 @@ function istDateDaysAgo(daysAgo: number): string {
 }
 
 export function OwnerAnalytics() {
-  const { ready, wrongRole } = useRequireAuth("owner");
+  const { ready, wrongRole, accountError } = useRequireAuth("owner");
   const [windowDays, setWindowDays] = useState<WindowPreset>("30");
 
   const queryRange = useMemo(() => {
@@ -54,8 +55,8 @@ export function OwnerAnalytics() {
     enabled: ready && !wrongRole,
   });
 
-  if (!ready || isLoading) {
-    return <LoadingState message="Loading owner analytics..." />;
+  if (accountError) {
+    return <AccountError />;
   }
 
   if (wrongRole) {
@@ -78,6 +79,10 @@ export function OwnerAnalytics() {
         </div>
       </div>
     );
+  }
+
+  if (!ready || isLoading) {
+    return <LoadingState message="Loading owner analytics..." />;
   }
 
   if (isError) {
@@ -321,7 +326,7 @@ export function OwnerAnalytics() {
               <p className="text-caption font-medium text-ink mb-3">
                 Daily views trend
               </p>
-              <div className="flex items-end gap-1.5 h-32">
+              <div className="flex items-end gap-px lg:gap-1.5 h-32">
                 {data.series.map((point) => {
                   const heightPct = Math.max(
                     6,
@@ -331,7 +336,7 @@ export function OwnerAnalytics() {
                     <div
                       key={point.date}
                       title={`${point.date}: ${point.views} views, ${point.bookingRequests} requests`}
-                      className="flex-1 flex flex-col justify-end h-full min-w-1.5"
+                      className="flex-1 flex flex-col justify-end h-full min-w-0"
                     >
                       <div
                         className="w-full rounded-t-xs bg-ballpoint/85"

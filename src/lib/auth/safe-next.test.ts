@@ -26,4 +26,17 @@ describe("safeNextPath", () => {
     expect(safeNextPath(null)).toBe("/rooms");
     expect(safeNextPath(undefined)).toBe("/rooms");
   });
+
+  // Browsers drop tabs and newlines from a URL, so "/\t/evil.com" loads evil.com.
+  it.each(["/\t/evil.com", "/\n/evil.com", "/\r/evil.com", "/\t\\evil.com", "/ \t/evil.com"])(
+    "never leaves the site for %j",
+    (next) => {
+      const result = safeNextPath(next);
+      expect(new URL(result, "https://student-nest.live").host).toBe("student-nest.live");
+    }
+  );
+
+  it("keeps the query and hash of a safe path", () => {
+    expect(safeNextPath("/bookings?tab=tours#latest")).toBe("/bookings?tab=tours#latest");
+  });
 });

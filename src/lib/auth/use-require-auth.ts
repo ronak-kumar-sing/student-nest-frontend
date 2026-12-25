@@ -18,10 +18,13 @@ export function useRequireAuth(requiredRole?: "student" | "owner") {
     }
   }, [status, needsSignup, pathname, searchParams, router]);
 
-  const ready = status === "signed-in" && !needsSignup && (!requiredRole || role === requiredRole);
-  const wrongRole = Boolean(
-    status === "signed-in" && !needsSignup && requiredRole && role !== requiredRole
-  );
+  const signedIn = status === "signed-in" && !needsSignup;
+  const ready = signedIn && (!requiredRole || role === requiredRole);
+  // Check `accountError` and `wrongRole` before showing a loading state: in both
+  // cases `ready` never becomes true.
+  const wrongRole = Boolean(signedIn && requiredRole && role && role !== requiredRole);
+  // Signed in, but the profile request failed, so the role is unknown.
+  const accountError = Boolean(signedIn && requiredRole && !role);
 
-  return { ready, wrongRole, status };
+  return { ready, wrongRole, accountError, status };
 }

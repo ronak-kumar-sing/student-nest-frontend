@@ -20,6 +20,7 @@ import { friendlyMessage } from "@/lib/api/errors";
 import { formatAmenity, formatRoomType } from "@/lib/api/format";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import { VALID_AMENITIES, VALID_ROOM_TYPES } from "@/lib/search-params";
 import { OwnerKycSection } from "@/components/profile/owner-kyc-section";
 import { LoadingState } from "@/components/states/loading-state";
@@ -135,7 +136,7 @@ interface SelectedPhoto {
 export function CreateListingForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { ready, wrongRole } = useRequireAuth("owner");
+  const { ready, wrongRole, accountError } = useRequireAuth("owner");
   const { me } = useAuth();
 
   const todayIso = useMemo(
@@ -205,8 +206,8 @@ export function CreateListingForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const idempotencyKeyRef = useRef<string>(makeKey());
 
-  if (!ready) {
-    return <LoadingState message="Loading listing editor..." />;
+  if (accountError) {
+    return <AccountError />;
   }
 
   if (wrongRole) {
@@ -223,6 +224,10 @@ export function CreateListingForm() {
         </Link>
       </div>
     );
+  }
+
+  if (!ready) {
+    return <LoadingState message="Loading listing editor..." />;
   }
 
   const handleRoomTypeChange = (nextType: RoomType) => {

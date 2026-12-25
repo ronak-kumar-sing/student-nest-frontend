@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { getMyProperties, propertyAction, type PropertyOwner } from "@/lib/api";
 import { formatRupees, formatRoomType } from "@/lib/api/format";
@@ -42,7 +43,7 @@ export function OwnerListings() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const { ready, wrongRole } = useRequireAuth("owner");
+  const { ready, wrongRole, accountError } = useRequireAuth("owner");
   const { me } = useAuth();
 
   const currentStatus = searchParams.get("status") || "all";
@@ -95,8 +96,8 @@ export function OwnerListings() {
     router.push(`/owner/listings?${params.toString()}`);
   };
 
-  if (!ready || isLoading) {
-    return <LoadingState message="Loading your listings..." />;
+  if (accountError) {
+    return <AccountError />;
   }
 
   if (wrongRole) {
@@ -119,6 +120,10 @@ export function OwnerListings() {
         </div>
       </div>
     );
+  }
+
+  if (!ready || isLoading) {
+    return <LoadingState message="Loading your listings..." />;
   }
 
   if (isError) {
@@ -257,8 +262,8 @@ export function OwnerListings() {
                 key={listing.id}
                 className="bg-card border border-border rounded-lg p-5 sm:p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                  <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center min-w-0 flex-1">
+                <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+                  <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center min-w-0 flex-1">
                     <div className="relative w-full sm:w-36 h-28 sm:h-24 rounded overflow-hidden shrink-0">
                       <RoomPhoto
                         src={coverImage}
@@ -273,7 +278,7 @@ export function OwnerListings() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           href={`/rooms/${listing.id}`}
-                          className="font-heading text-lead font-semibold text-ink hover:text-ballpoint hover:underline truncate"
+                          className="min-w-0 max-w-full truncate font-heading text-lead font-semibold text-ink hover:text-ballpoint hover:underline"
                         >
                           {listing.title}
                         </Link>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import { getFavorites } from "@/lib/api";
 import { formatRupees, formatDate } from "@/lib/api/format";
 import { cityName } from "@/lib/search-params";
@@ -18,7 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { RiDeleteBinLine, RiArrowRightLine } from "@remixicon/react";
 
 export function SavedRoomsList() {
-  const { ready, wrongRole } = useRequireAuth("student");
+  const { ready, wrongRole, accountError } = useRequireAuth("student");
 
   const {
     data,
@@ -41,8 +42,8 @@ export function SavedRoomsList() {
 
   const favoriteMutation = useFavoriteMutation();
 
-  if (!ready || isLoading) {
-    return <LoadingState message="Loading your saved rooms..." />;
+  if (accountError) {
+    return <AccountError />;
   }
 
   if (wrongRole) {
@@ -63,6 +64,10 @@ export function SavedRoomsList() {
         </div>
       </div>
     );
+  }
+
+  if (!ready || isLoading) {
+    return <LoadingState message="Loading your saved rooms..." />;
   }
 
   if (isError) {

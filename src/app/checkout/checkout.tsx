@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { RiArrowLeftLine, RiCheckboxCircleFill } from "@remixicon/react";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { api, getBooking } from "@/lib/api";
 import type { components } from "@/lib/api/schema";
@@ -46,7 +47,7 @@ export function Checkout() {
 }
 
 function BookingCheckout({ id, uid }: { id: string; uid?: string }) {
-  const { ready, wrongRole } = useRequireAuth("student");
+  const { ready, wrongRole, accountError } = useRequireAuth("student");
   const attempt = useRef<string | null>(null);
   const [pendingVerification, setPendingVerification] = useState<Callback | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -126,6 +127,13 @@ function BookingCheckout({ id, uid }: { id: string; uid?: string }) {
     } catch (e) {
       failed(e);
     }
+  }
+  if (accountError) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-8 sm:py-14">
+        <AccountError />
+      </div>
+    );
   }
   return (
     <div className="mx-auto max-w-xl px-4 py-8 sm:py-14">
