@@ -1,155 +1,145 @@
 # Student Nest web
 
-**Live demo:** https://student-nest.live (also https://student-nest-web.vercel.app; API: https://student-nest-api-epba.onrender.com). It runs on free tiers: the API sleeps after about 15 idle minutes, so the first request after that can take up to a minute. Sign in with your own email; the 6-digit code arrives by email.
+Student Nest is a broker-free marketplace where students in Indian cities find rooms and PGs near their college and deal directly with owners. This repository is the web app for both sides: students search and apply, and owners manage listings and requests.
 
-Student Nest is a broker-free marketplace where students in Indian cities find rooms and PGs near their college and deal directly with verified owners. This repository contains the Next.js web application for students to search, save, and apply to book listings, and for owners to see the status of their listings.
+**Live demo:** https://student-nest.live
+
+Use **Try as a student** or **Try as an owner** to sign in without an account. The demo accounts are shared, so other visitors can see what you change. The demo API runs on a free tier and sleeps when idle, so the first request can take up to a minute.
+
+![Home page with the campus search and city directory](docs/screenshots/home.jpg)
+
+## Features
+
+For students:
+
+- Search rooms by city, budget, room type, gender policy and amenities. Filters live in the URL, so a search can be shared and the back button works.
+- Browse results as a list or on a map, with approximate pins until an owner grants access to the address.
+- Save rooms, apply to book, request a tour and negotiate the rent in private messages.
+- Fill in a roommate profile and get ranked matches with reasons.
+
+For owners:
+
+- Create a listing with photos, submit it for review, and pause or resume live listings.
+- Approve or decline booking applications and handle tour requests.
+- See listing analytics and reply to messages.
+
+For both: email code sign-in, profile editing, owner identity verification, light and dark themes, and layouts that work on a phone.
 
 ## Stack
 
-- Next.js 16 (App Router)
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- shadcn/ui on Base UI primitives
-- Remix Icon via @remixicon/react
-- Motion for React with reduced-motion support
-- qrcode.react for the Android download code
-- TanStack Query
-- Firebase Auth (JS SDK, email OTP via custom tokens)
-- openapi-typescript generated API types
-- Vitest and Testing Library
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS 4 and shadcn/ui on Base UI
+- TanStack Query for server data
+- Firebase Auth, signed in with a custom token after an emailed code
+- API types generated from an OpenAPI file with openapi-typescript
+- Vitest and Testing Library, with GitHub Actions for CI
 
-## Prerequisites and local setup
+## Setup
 
-1. Run the backend (`student-nest-backend`) on http://localhost:3000 with its Firebase emulators (Auth on localhost:9099, Firestore on 8080, Storage on 9199, project `student-nest-dev`) and seeded data (Indore, Bhopal and Pune listings). The backend's `CORS_ORIGINS` must include `http://localhost:3001`. Search is public, so `/` and `/rooms` work without signing in (`GET /v1/search/rooms` needs a `city` or `near`).
-2. Copy the environment configuration:
-   ```bash
-   cp .env.example .env.local
-   ```
-3. Install dependencies:
-   ```bash
-   npm ci
-   ```
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-   Open http://localhost:3001 in your browser.
+You need Node.js 24 (what CI uses; 22.22 or newer also works) and npm.
 
-### Signing in locally
+```bash
+git clone https://github.com/ronak-kumar-sing/student-nest-frontend.git
+cd student-nest-frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
 
-The web app signs in with an emailed 6-digit code. With `DEV_OTP_BYPASS=true` in the backend's emulator setup, any email address ending in `@test.studentnest.app` (for example `asha@test.studentnest.app`) accepts the code `000000`, and no email is sent. A new address goes through sign-up, where you pick student or owner and enter your name. This bypass only works against the emulators and is refused in production.
+The app runs on http://localhost:3001.
 
-### Demo accounts
+Listings, sign-in and every other data feature need a running Student Nest API at `NEXT_PUBLIC_API_URL`. The API is a separate service and is not part of this repository. Its contract is in [`docs/api/openapi.json`](docs/api/openapi.json). Without it you can still run the checks below and build the app, and pages that load data show an error state. Use the live demo to try the full product.
 
-When the API runs with demo mode on, `/login` and the home page show "Try as a student" and "Try as an owner"; the accounts are shared and reset from time to time.
+## Checks
 
-### Negotiation and test checkout
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-Use **Negotiate rent** on a room page to start a private conversation. Either side can counter, accept or decline. The owner confirms the monthly rent when approving the booking. Chat messages alone never update a booking.
-
-For test checkout, set `RAZORPAY_PUBLIC_KEY` (a Test Mode ID beginning with `rzp_test_`) and `RAZORPAY_SECRET_KEY` in the **backend** environment. Keep the secret out of web and mobile builds. Restart the API. Sign in as the student who owns an approved booking and open its test checkout. The API chooses the agreed deposit or, if none is due, one month's agreed rent. A verified test payment leaves booking status unchanged. The Android app opens `/checkout?booking=<id>` on its configured `EXPO_PUBLIC_WEB_URL` and may require a separate web sign-in.
-
-### Android download
-
-The homepage button and desktop QR code use the same public APK URL. To replace an expired or superseded preview, set `NEXT_PUBLIC_ANDROID_APK_URL` to the HTTPS download URL and rebuild the site. Use the stable artifact URL without signed storage parameters.
+CI runs the same four commands on every pull request and on `main`.
 
 ## Environment variables
 
-| Variable | Description | Default |
+Copy `.env.example` and change what you need. The values below are placeholders for local development, not secrets. `NEXT_PUBLIC_` values are built into the browser bundle, so never put a secret in one.
+
+| Variable | Description | Placeholder |
 | --- | --- | --- |
-| NEXT_PUBLIC_API_URL | Backend API base URL | http://localhost:3000 |
-| NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST | Host and port for the Firebase Auth emulator; leave empty to use real Firebase Auth | localhost:9099 |
-| NEXT_PUBLIC_FIREBASE_PROJECT_ID | Firebase project ID | student-nest-dev |
-| NEXT_PUBLIC_FIREBASE_API_KEY | Firebase API key (any non-empty string for the emulator) | any-non-empty-string-for-emulator |
-| NEXT_PUBLIC_GOOGLE_MAPS_API_KEY | Browser key for the Maps JavaScript API | Empty |
-| NEXT_PUBLIC_ANDROID_APK_URL | Optional replacement for the download link | [GitHub Android preview](https://github.com/ronak-kumar-sing/student-nest-mobile/releases/download/v1.0.0-preview.20261219/Student-Nest-Android-preview.apk) |
-| NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID | JavaScript map ID for advanced markers | DEMO_MAP_ID |
+| `NEXT_PUBLIC_API_URL` | API base URL | `http://localhost:3000` |
+| `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` | Firebase Auth emulator. Leave empty to use real Firebase Auth | `localhost:9099` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase project ID | `student-nest-dev` |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase web API key. Any text works with the emulator | `any-non-empty-string-for-emulator` |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional browser key for the Maps JavaScript API | empty |
+| `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Map ID for advanced markers | `DEMO_MAP_ID` |
+| `NEXT_PUBLIC_ANDROID_APK_URL` | Optional replacement for the Android preview download link | empty |
 
-### Room maps
-
-Add the browser key to `.env.local` before starting or building Next.js. [Restrict it](https://developers.google.com/maps/api-security-best-practices) to the Maps JavaScript API and allowed websites, including `http://localhost:3001` for local testing. Use your own [map ID](https://developers.google.com/maps/documentation/javascript/advanced-markers/start) in production. These public settings are embedded at build time.
-
-Choose **Map** on the rooms page or **View on map** on a listing. Maps load on demand. Search pins use approximate public locations. Only a listing whose API response grants address access can display an exact pin. The list and listing details work without a map key.
+Maps are optional. To turn them on, [restrict the browser key](https://developers.google.com/maps/api-security-best-practices) to the Maps JavaScript API and your own website origins, and use your own [map ID](https://developers.google.com/maps/documentation/javascript/advanced-markers/start) in production. Lists and listing pages work without a key.
 
 ## Scripts
 
-| Script | Description |
+| Script | What it does |
 | --- | --- |
-| `npm run dev` | Start the development server on port 3001 |
-| `npm run build` | Build the application for production |
-| `npm start` | Start the production server on port 3001 |
-| `npm run lint` | Run ESLint code checks |
-| `npm run typecheck` | Run TypeScript type checks (`tsc --noEmit`) |
-| `npm test` | Run test suite once with Vitest |
-| `npm run test:watch` | Run Vitest in interactive watch mode |
-| `npm run gen:api` | Regenerate `src/lib/api/schema.d.ts` from `docs/api/openapi.json` (copy the latest `docs/api/openapi.json` from the backend first) |
+| `npm run dev` | Development server on port 3001 |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build on port 3001 |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generate Next.js types, then `tsc --noEmit` |
+| `npm test` | Run the test suite once |
+| `npm run test:watch` | Vitest in watch mode |
+| `npm run gen:api` | Regenerate `src/lib/api/schema.d.ts` from `docs/api/openapi.json` |
 
 ## Routes
 
-| Route | Description |
-| --- | --- |
-| `/` | Campus search, city directory, latest rooms and roommate matching |
-| `/rooms` | List and map views with URL-synced filters |
-| `/rooms/[id]` | Room photos, location map, save and booking actions |
-| `/login` | Email code sign-in and sign-up flow |
-| `/saved` | Saved rooms list for student accounts |
-| `/bookings` | Booking applications list for student accounts |
-| `/owner/listings` | Property management for owner accounts |
-| `/profile` | Your profile, verification status, edit details, become an owner, sign out |
-| `/roommates` | Roommate profile wizard and ranked matches |
-| `/roommates/requests` | Incoming and outgoing roommate requests |
+| Route | Who | Page |
+| --- | --- | --- |
+| `/` | Anyone | Search, city directory, latest rooms |
+| `/rooms` | Anyone | Results as a list or map |
+| `/rooms/[id]` | Anyone | Photos, location, reviews, apply, tour, negotiate |
+| `/login` | Anyone | Email code sign-in, sign-up and demo sign-in |
+| `/saved`, `/bookings` | Students | Saved rooms and booking applications |
+| `/owner/listings`, `/owner/listings/new` | Owners | Manage and create listings |
+| `/owner/requests` | Owners | Booking and tour requests |
+| `/owner/analytics` | Owners | Listing analytics |
+| `/messages` | Signed in | Rent negotiation and chat |
+| `/roommates`, `/roommates/requests` | Signed in | Roommate matching and requests |
+| `/profile` | Signed in | Profile and verification |
+| `/checkout` | Students | Razorpay test-mode payment for an approved booking |
 
-## Folder overview
+## Project layout
 
 ```text
-docs/
-├── api/
-│   └── openapi.json          # Copied OpenAPI contract from backend
-└── DESIGN.md                 # Current web design and previous handbill concept
-src/
-├── app/                      # Next.js App Router routes, layouts, and loading/error/not-found boundaries
-├── components/
-│   ├── handbill/             # Handbill card, tear-off strip, and status chip components
-│   ├── rooms/                # Room list row, filters, search form, and detail views
-│   ├── site/                 # Shared site header and footer components
-│   ├── states/               # Reusable loading skeleton, empty state, and error state components
-│   └── ui/                   # Base UI primitives styled with shadcn
-└── lib/
-    ├── api/                  # Typed fetch client, API error envelope handling, and generated schema
-    ├── auth/                 # Auth context, email OTP flow, and role route guards
-    ├── firebase.ts           # Firebase SDK client initialization and emulator wiring
-    └── search-params.ts      # Search parameter serializing and parsing utilities
+docs/              API contract, design notes, screenshots, interview guide
+src/app/           Routes, layouts, loading and error boundaries
+src/components/    Feature components and UI primitives
+src/lib/api/       Typed API client and generated types
+src/lib/auth/      Session, sign-in and page guards
 ```
 
 ## Known limitations
 
-- Applying to book (`POST /v1/bookings`) requires a verified phone number. Phone verification (Firebase Phone Auth) is not built in either client yet, so new test accounts get `PHONE_REQUIRED`, which the web app shows as a clear message.
-- Owners cannot create or edit listings on the web yet. `/owner/listings` shows the owner's listings and their status only (seeded owners have listings).
-- Listing photos are served by the Storage emulator in local development (http://localhost:9199); a missing photo falls back to a placeholder.
-
-## Design
-
-See [docs/DESIGN.md](docs/DESIGN.md) for the visual direction, colour tokens and responsive layouts. The website illustrations are documented in [docs/ARTWORK.md](docs/ARTWORK.md).
+- Applying to book needs a verified phone number, and the web app has no phone verification step yet. New accounts see a message that says so. The demo student is already verified.
+- Payments run in Razorpay test mode only. No real money moves.
+- There are no browser end-to-end tests in CI yet. Tests cover components and helpers.
 
 ## Screenshots
 
-Taken from a local run against the NestJS API and Firebase emulators with seeded data. The seed script uploads solid colour placeholders. The website labels those listings with “Photo unavailable” and a room illustration.
+Taken from a local run with seeded sample data. The seeded listings have no real photos, so they show an illustration labelled "Photo unavailable".
 
-| Home | Search results |
+| Search results | Room page |
 | --- | --- |
-| ![Campus search and city directory](docs/screenshots/home.jpg) | ![Rooms in Indore, list layout with filters](docs/screenshots/rooms.jpg) |
+| ![Rooms in Indore with filters](docs/screenshots/rooms.jpg) | ![Room page with the apply panel](docs/screenshots/room-detail.jpg) |
 
-| Room detail with the apply panel | Saved rooms |
+| Saved rooms | Owner listings |
 | --- | --- |
-| ![Room detail and apply-to-book panel](docs/screenshots/room-detail.jpg) | ![Saved rooms list](docs/screenshots/saved.jpg) |
+| ![Saved rooms list](docs/screenshots/saved.jpg) | ![Owner listing dashboard](docs/screenshots/owner-listings.jpg) |
 
 | Phone width | Dark mode |
 | --- | --- |
-| ![Home page at 390px wide](docs/screenshots/home-phone.jpg) | ![Search results in dark mode](docs/screenshots/rooms-dark.jpg) |
+| ![Home page on a phone](docs/screenshots/home-phone.jpg) | ![Search results in dark mode](docs/screenshots/rooms-dark.jpg) |
 
-Before this refinement the repo was the create-next-app starter page:
+## More
 
-![The original starter page](docs/screenshots/before-home.jpg)
-
-An interview and architecture guide is in [`docs/INTERVIEW.md`](docs/INTERVIEW.md).
+- [Design notes](docs/DESIGN.md) and [artwork prompts](docs/ARTWORK.md)
+- [Interview and architecture guide](docs/INTERVIEW.md)
