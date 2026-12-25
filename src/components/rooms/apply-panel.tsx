@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { generateIdempotencyKey } from "@/lib/api/idempotency";
+import { istDate } from "@/lib/dates";
 import { createBooking, type PropertyPublic } from "@/lib/api";
 import { formatRupees } from "@/lib/api/format";
 import { friendlyMessage, isApiError } from "@/lib/api/errors";
@@ -21,11 +22,9 @@ export interface ApplyPanelProps {
 export function ApplyPanel({ property }: ApplyPanelProps) {
   const { status, role } = useAuth();
 
-  const todayStr = new Date().toISOString().split("T")[0];
-  const minDateStr =
-    property.availableFrom && property.availableFrom > todayStr
-      ? property.availableFrom.split("T")[0]
-      : todayStr;
+  const todayStr = istDate();
+  const availableStr = property.availableFrom ? istDate(property.availableFrom) : "";
+  const minDateStr = availableStr > todayStr ? availableStr : todayStr;
 
   // The backend accepts move-in dates up to 120 days from today.
   const maxDateStr = new Date(new Date(`${todayStr}T00:00:00Z`).getTime() + 120 * 24 * 60 * 60 * 1000)
