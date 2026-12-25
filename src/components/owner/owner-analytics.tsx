@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
+import { AccountError } from "@/components/states/account-error";
 import { getOwnerAnalyticsSummary } from "@/lib/api";
 import {
   formatBpsPercent,
@@ -30,7 +31,7 @@ function istDateDaysAgo(daysAgo: number): string {
 }
 
 export function OwnerAnalytics() {
-  const { ready, wrongRole } = useRequireAuth("owner");
+  const { ready, wrongRole, accountError } = useRequireAuth("owner");
   const [windowDays, setWindowDays] = useState<WindowPreset>("30");
 
   const queryRange = useMemo(() => {
@@ -54,8 +55,8 @@ export function OwnerAnalytics() {
     enabled: ready && !wrongRole,
   });
 
-  if (!ready || isLoading) {
-    return <LoadingState message="Loading owner analytics..." />;
+  if (accountError) {
+    return <AccountError />;
   }
 
   if (wrongRole) {
@@ -78,6 +79,10 @@ export function OwnerAnalytics() {
         </div>
       </div>
     );
+  }
+
+  if (!ready || isLoading) {
+    return <LoadingState message="Loading owner analytics..." />;
   }
 
   if (isError) {
