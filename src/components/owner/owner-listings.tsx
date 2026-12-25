@@ -262,8 +262,8 @@ export function OwnerListings() {
                 key={listing.id}
                 className="bg-card border border-border rounded-lg p-5 sm:p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                  <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center min-w-0 flex-1">
+                <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+                  <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center min-w-0 flex-1">
                     <div className="relative w-full sm:w-36 h-28 sm:h-24 rounded overflow-hidden shrink-0">
                       <RoomPhoto
                         src={coverImage}
@@ -278,7 +278,7 @@ export function OwnerListings() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           href={`/rooms/${listing.id}`}
-                          className="font-heading text-lead font-semibold text-ink hover:text-ballpoint hover:underline truncate"
+                          className="min-w-0 max-w-full truncate font-heading text-lead font-semibold text-ink hover:text-ballpoint hover:underline"
                         >
                           {listing.title}
                         </Link>

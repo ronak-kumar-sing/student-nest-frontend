@@ -326,7 +326,7 @@ export function OwnerAnalytics() {
               <p className="text-caption font-medium text-ink mb-3">
                 Daily views trend
               </p>
-              <div className="flex items-end gap-1.5 h-32">
+              <div className="flex items-end gap-px lg:gap-1.5 h-32">
                 {data.series.map((point) => {
                   const heightPct = Math.max(
                     6,
@@ -336,7 +336,7 @@ export function OwnerAnalytics() {
                     <div
                       key={point.date}
                       title={`${point.date}: ${point.views} views, ${point.bookingRequests} requests`}
-                      className="flex-1 flex flex-col justify-end h-full min-w-1.5"
+                      className="flex-1 flex flex-col justify-end h-full min-w-0"
                     >
                       <div
                         className="w-full rounded-t-xs bg-ballpoint/85"
